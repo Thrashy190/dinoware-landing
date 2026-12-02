@@ -1,6 +1,24 @@
 @import "tailwindcss";
 
 /*
+ * Archivo, cut down to what the site uses: weights 400-700, widths 100-125%
+ * and Latin with Spanish punctuation (90 KB -> 50 KB). Made with fontTools
+ * from @fontsource-variable/archivo's latin wdth file:
+ *   fonttools varLib.instancer archivo.ttf wght=400:700 wdth=100:125 -o inst.ttf
+ *   pyftsubset inst.ttf --flavor=woff2 --layout-features='*' \
+ *     --unicodes="U+0020-007E,U+00A0-00FF,U+2010-2027,U+2032-2033,U+2039-203A,U+2190-2199,U+2212,U+20AC"
+ */
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  font-stretch: 100% 125%;
+  src: url("../assets/fonts/archivo-variable.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2032-2033, U+2039-203A, U+2190-2199, U+2212, U+20AC;
+}
+
+/*
  * Dinoware design tokens.
  * Base colors come straight from the logo: ink #15272D (symbol + "DINO")
  * and teal #02AD9E ("WARE"). Every other step is derived from those two.
@@ -57,6 +75,9 @@
 
 @layer base {
   html {
+    /* Reserve the scrollbar's space so the page doesn't shift sideways
+       when the intro screen releases the scroll. */
+    scrollbar-gutter: stable;
     background-color: var(--color-ink-950);
     color: var(--color-bone-100);
     color-scheme: dark;
@@ -365,7 +386,10 @@ html.has-cursor .btn {
     transform: translateY(28px);
   }
 
-  .js [data-split] {
+  /* Hidden until split, except under the intro screen: there the headline
+     is already painted (covered) so the page's main text counts as shown
+     from the first frame, and the split takes over as the screen lifts. */
+  .js:not(.is-loading) [data-split]:not(.is-split) {
     visibility: hidden;
   }
 }

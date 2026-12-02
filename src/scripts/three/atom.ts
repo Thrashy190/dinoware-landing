@@ -8,8 +8,9 @@
  * same size on screen at every zoom level.
  */
 import * as THREE from "three";
-import type { TechCategory } from "@/data/technologies";
-import { gsap, reducedMotion } from "../motion";
+import { getTechCategories } from "@/data/technologies";
+import { gsap } from "../motion";
+import { canAnimateWebGL } from "./webgl";
 import {
   createRenderer,
   observeSize,
@@ -131,10 +132,10 @@ export interface AtomController {
   setActive(index: number): void;
 }
 
-export function mountAtom(
-  stage: HTMLElement,
-  categories: TechCategory[],
-): AtomController | null {
+export function mountAtom(stage: HTMLElement): AtomController | null {
+  // Names and icons are the same in both languages; only labels differ, and
+  // the scene doesn't draw category labels.
+  const categories = getTechCategories("es");
   const canvas = stage.querySelector("canvas");
   if (!canvas) return null;
 
@@ -142,7 +143,7 @@ export function mountAtom(
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-  const still = reducedMotion.matches;
+  const still = !canAnimateWebGL();
 
   scene.add(new THREE.HemisphereLight("#cfe9e5", "#091316", 1.2));
   const key = new THREE.DirectionalLight("#ffffff", 2.2);

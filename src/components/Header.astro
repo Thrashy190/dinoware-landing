@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { getImage } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import Logo from "@/components/Logo.astro";
 import { getNavigation } from "@/data/site";
@@ -21,6 +21,15 @@ const t = ui[locale];
 const navigation = getNavigation(locale);
 const contactHref = hasContact ? `#${anchors.contact[locale]}` : homeAnchor("contact", locale);
 const current = Astro.url.pathname.replace(/\/?$/, "/");
+
+// Panel previews only load when the panel first opens (see header.ts), so
+// they never compete with the page itself, and never load on phones.
+const previews = await Promise.all(
+  services.map(async (service) => {
+    const image = await getImage({ src: service.image, widths: [400, 640], sizes: "320px", format: "webp" });
+    return { id: service.id, src: image.src, srcset: image.srcSet.attribute };
+  }),
+);
 const isAbout = current === routes.about[locale];
 ---
 
@@ -126,14 +135,16 @@ const isAbout = current === routes.about[locale];
         <div class="panel-aside col-span-4">
           <div class="panel-preview frame-inner" style="--cut: 16px;" aria-hidden="true">
             {
-              services.map((service, index) => (
-                <Image
-                  src={service.image}
+              previews.map((preview, index) => (
+                <img
                   alt=""
-                  widths={[400, 640]}
+                  data-src={preview.src}
+                  data-srcset={preview.srcset}
                   sizes="320px"
-                  loading="lazy"
-                  data-preview-img={service.id}
+                  width="320"
+                  height="240"
+                  decoding="async"
+                  data-preview-img={preview.id}
                   class:list={["panel-img", index === 0 && "is-active"]}
                 />
               ))

@@ -1,5 +1,5 @@
 ---
-import { getTechCategories } from "@/data/technologies";
+import { getTechCategories, techIconHref } from "@/data/technologies";
 import { getLocale } from "@/i18n/config";
 import { anchors } from "@/i18n/routes";
 
@@ -67,13 +67,8 @@ const copy = {
                 <ul class="flex flex-wrap gap-x-6 gap-y-4 text-[1.0625rem]" role="list">
                   {category.items.map((tech) => (
                     <li class="tech-chip flex items-center gap-2.5 text-bone-100">
-                      <svg
-                        viewBox={`0 0 ${tech.size} ${tech.size}`}
-                        class="h-5 w-5 shrink-0 fill-current text-teal-400"
-                        aria-hidden="true"
-                        data-size={tech.size}
-                      >
-                        <path d={tech.path} />
+                      <svg class="h-5 w-5 shrink-0 fill-current text-teal-400" aria-hidden="true">
+                        <use href={techIconHref(tech.name)} />
                       </svg>
                       <span class="tech-name">{tech.name}</span>
                     </li>
@@ -124,7 +119,6 @@ const copy = {
 </style>
 
 <script>
-  import type { TechCategory } from "@/data/technologies";
   import type { AtomController } from "@/scripts/three/atom";
   import { supportsWebGL } from "@/scripts/three/webgl";
   import { getLenis, gsap, reducedMotion, ScrollTrigger } from "@/scripts/motion";
@@ -205,18 +199,10 @@ const copy = {
       ([entry], observer) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        const categories: TechCategory[] = panels.map((panel, i) => ({
-          id: panel.id,
-          label: tabs[i].textContent?.trim() ?? "",
-          items: Array.from(panel.querySelectorAll(".tech-chip")).map((chip) => ({
-            name: chip.querySelector(".tech-name")?.textContent ?? "",
-            path: chip.querySelector("path")?.getAttribute("d") ?? "",
-            size: Number(chip.querySelector("svg")?.dataset.size ?? 24),
-          })),
-        }));
+        // The icon paths come with the atom's own lazy module, not the page.
         import("@/scripts/three/atom")
           .then(({ mountAtom }) => {
-            atom = mountAtom(stage, categories);
+            atom = mountAtom(stage);
             atom?.setActive(current);
           })
           .catch((error) => console.error("Atom scene failed to load", error));

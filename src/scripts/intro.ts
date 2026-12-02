@@ -86,8 +86,10 @@ export function runIntro() {
       .timeline({ onComplete: () => root.classList.remove("is-loading") })
       // The traced outline becomes the solid symbol, and the name appears.
       .to(path, { fillOpacity: 1, strokeOpacity: 0, duration: 0.5, ease: "power2.out" })
-      .fromTo(word, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "expo.out" }, "<0.1")
-      .to(progress, { autoAlpha: 0, y: -8, duration: 0.3 }, "<")
+      // The progress row slides out and the name slides in, without fading,
+      // so the text keeps full contrast at every frame.
+      .to(progress, { yPercent: -120, duration: 0.45, ease: "power3.in" }, "<")
+      .fromTo(word, { yPercent: 120, visibility: "visible", opacity: 1 }, { yPercent: 0, duration: 0.7, ease: "expo.out" }, ">-0.1")
       // The screen lifts with a broken edge, like a slab coming off.
       .fromTo(
         loader,

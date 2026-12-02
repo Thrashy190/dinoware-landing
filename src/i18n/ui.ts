@@ -3,10 +3,11 @@ import type { Localized } from "./config";
 /** Strings shared by more than one component. Section copy lives with its section. */
 export const ui = {
   es: {
+    homeTitle: "Dinoware | Software a la medida, apps, nube e IA",
     siteDescription:
-      "Dinoware es una consultora de software. Diseñamos y construimos software a la medida, apps, nube, datos, IoT e IA para empresas que quieren evolucionar.",
+      "Consultora de software: diseñamos y construimos software a la medida, apps móviles, nube, analítica de datos, IoT e inteligencia artificial para tu empresa.",
+    shareImageAlt: "Logotipo de Dinoware, un triceratops facetado, con el texto Consultora de software",
     siteTagline: "Software confiable y moderno para empresas que quieren evolucionar.",
-    titleSuffix: "Consultora de software",
     skip: "Saltar al contenido",
     homeLabel: "Dinoware, ir al inicio",
     cta: "Inicia un proyecto",
@@ -32,10 +33,11 @@ export const ui = {
     footerServices: "Servicios",
   },
   en: {
+    homeTitle: "Dinoware | Custom software, apps, cloud and AI",
     siteDescription:
-      "Dinoware is a software consultancy. We design and build custom software, apps, cloud, data, IoT and AI for companies ready to evolve.",
+      "Software consultancy: we design and build custom software, mobile apps, cloud infrastructure, data analytics, IoT and AI for growing companies.",
+    shareImageAlt: "Dinoware logo, a faceted triceratops, with the words Software consultancy",
     siteTagline: "Reliable, modern software for companies ready to evolve.",
-    titleSuffix: "Software consultancy",
     skip: "Skip to content",
     homeLabel: "Dinoware, back to home",
     cta: "Start a project",

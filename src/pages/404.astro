@@ -1,0 +1,47 @@
+---
+import { Icon } from "astro-icon/components";
+import Logo from "@/components/Logo.astro";
+import Layout from "@/layouts/Layout.astro";
+import { homeAnchor, paths } from "@/i18n/routes";
+
+/*
+ * Served by Cloudflare Pages with a 404 status for any unknown address.
+ * Without this file Pages answered every missing URL with the home page
+ * and a 200, so search engines saw duplicates and the sitemap and
+ * robots.txt never existed. Spanish first, English below.
+ */
+---
+
+<Layout
+  title="Página no encontrada"
+  description="La página que buscas no existe o cambió de dirección."
+  paths={{ es: "/404", en: "/404" }}
+  contact={false}
+  noindex
+>
+  <section class="relative isolate flex min-h-[80dvh] items-center overflow-hidden bg-ink-950 pb-24 pt-36">
+    <Logo
+      variant="symbol"
+      class="pointer-events-none absolute -right-[10vw] top-1/2 -z-10 h-auto w-[min(70vw,860px)] -translate-y-1/2 text-ink-850"
+      decorative
+    />
+    <div class="mx-auto w-full max-w-7xl px-5 md:px-8">
+      <p class="eyebrow">Error 404</p>
+      <h1 class="font-display mt-5 max-w-[14ch] text-5xl font-semibold leading-[1.04] text-bone-50 sm:text-6xl">
+        Este fósil no está en la colección.
+      </h1>
+      <p class="mt-6 max-w-lg text-lg leading-relaxed text-fog-300">
+        La página que buscas no existe o cambió de dirección.
+      </p>
+      <p lang="en" class="mt-2 max-w-lg text-fog-400">This page doesn't exist or has moved.</p>
+      <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+        <a href={paths.home.es} class="btn btn-primary">
+          Volver al inicio
+          <Icon name="arrow-right-solid" class="btn-arrow h-3.5 w-3.5" />
+        </a>
+        <a href={homeAnchor("services", "es")} class="link-underline pb-1 font-medium text-bone-100">Ver servicios</a>
+        <a href={paths.home.en} lang="en" class="link-underline pb-1 font-medium text-bone-100">English site</a>
+      </div>
+    </div>
+  </section>
+</Layout>

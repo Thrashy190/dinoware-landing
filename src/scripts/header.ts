@@ -16,9 +16,20 @@ function initServicesPanel(header: HTMLElement) {
   let open = false;
   let timer = 0;
 
+  let loaded = false;
+  const loadPreviews = () => {
+    if (loaded) return;
+    loaded = true;
+    images.forEach((img) => {
+      if (img.dataset.srcset) img.setAttribute("srcset", img.dataset.srcset);
+      if (img.dataset.src) img.setAttribute("src", img.dataset.src);
+    });
+  };
+
   const setOpen = (next: boolean) => {
     window.clearTimeout(timer);
     if (next === open) return;
+    if (next) loadPreviews();
     open = next;
     panel.dataset.open = String(next);
     toggle.setAttribute("aria-expanded", String(next));
@@ -29,6 +40,8 @@ function initServicesPanel(header: HTMLElement) {
     images.forEach((img) => img.classList.toggle("is-active", img.dataset.previewImg === id));
 
   toggle.addEventListener("click", () => setOpen(!open));
+  toggle.addEventListener("pointerenter", loadPreviews, { once: true });
+  toggle.addEventListener("focus", loadPreviews, { once: true });
 
   const hoverZone = [toggle, panel];
   hoverZone.forEach((el) => {

@@ -1,11 +1,7 @@
 ---
-import {
-  SYMBOL_PATH,
-  SYMBOL_VIEWBOX,
-  WORDMARK_DINO_PATH,
-  WORDMARK_VIEWBOX,
-  WORDMARK_WARE_PATH,
-} from "@/brand/marks";
+import { SYMBOL_VIEWBOX, WORDMARK_VIEWBOX } from "@/brand/marks";
+
+// The paths live once per page in BrandSprite.astro (rendered by Layout).
 
 interface Props {
   variant: "symbol" | "wordmark";
@@ -36,22 +32,11 @@ const hidden = decorative ? "true" : undefined;
       aria-label={label}
       aria-hidden={hidden}
     >
-      <path fill-rule="evenodd" d={SYMBOL_PATH} />
+      <use href="#dw-symbol" />
     </svg>
   ) : (
-    <svg
-      viewBox={WORDMARK_VIEWBOX}
-      class={className}
-      role={role}
-      aria-label={label}
-      aria-hidden={hidden}
-    >
-      <path fill="currentColor" fill-rule="evenodd" d={WORDMARK_DINO_PATH} />
-      <path
-        fill="var(--color-teal-500)"
-        fill-rule="evenodd"
-        d={WORDMARK_WARE_PATH}
-      />
+    <svg viewBox={WORDMARK_VIEWBOX} class={className} role={role} aria-label={label} aria-hidden={hidden}>
+      <use href="#dw-wordmark" />
     </svg>
   )
 }

@@ -1,0 +1,42 @@
+---
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+/*
+ * The hero symbol without WebGL: the same faceted triceratops with a stepped
+ * teal extrusion, so it reads like the 3D model. Shown when JavaScript is
+ * off, when there is no WebGL, and when WebGL runs in software (no GPU),
+ * where animating the real model would block the page.
+ * Every layer reuses the symbol from BrandSprite.astro, so the markup stays
+ * small.
+ */
+const DEPTH = 14;
+const STEP = 1.9;
+const layers = Array.from({ length: DEPTH }, (_, index) => {
+  const i = DEPTH - index;
+  const t = 1 - i / DEPTH;
+  const g = Math.round(78 + (173 - 78) * t);
+  const b = Math.round(72 + (158 - 72) * t);
+  const r = Math.round(6 - 4 * t);
+  return { offset: i * STEP, fill: `rgb(${r} ${g} ${b})` };
+});
+const pad = DEPTH * STEP;
+---
+
+<svg
+  viewBox={`0 0 ${714.6 + pad} ${395.5 + pad}`}
+  class={className}
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    layers.map((layer) => (
+      <use href="#dw-symbol" width="714.6" height="395.5" fill={layer.fill} transform={`translate(${layer.offset} ${layer.offset})`} />
+    ))
+  }
+  <use href="#dw-symbol" width="714.6" height="395.5" fill="#dfe9e7" />
+</svg>

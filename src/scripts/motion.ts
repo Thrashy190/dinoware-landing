@@ -82,13 +82,17 @@ function initReveals() {
   const mm = gsap.matchMedia();
 
   mm.add("(prefers-reduced-motion: no-preference)", () => {
-    document.querySelectorAll<HTMLElement>("[data-split]").forEach((el) => {
+    const split = (el: HTMLElement) => {
       const delay = Number(el.dataset.revealDelay ?? 0);
       SplitText.create(el, {
         type: "lines",
         mask: "lines",
         autoSplit: true,
+        // Headings get an aria-label with the whole text; paragraphs can't
+        // carry one, and their split lines read fine in order as they are.
+        aria: /^H[1-6]$/.test(el.tagName) ? "auto" : "none",
         onSplit(self) {
+          el.classList.add("is-split");
           gsap.set(el, { visibility: "visible" });
           return gsap.from(self.lines, {
             yPercent: 115,
@@ -100,7 +104,20 @@ function initReveals() {
           });
         },
       });
-    });
+    };
+
+    // Splitting measures every line, so each heading is split only as it
+    // nears the viewport instead of all at once when the page starts.
+    const near = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          near.unobserve(entry.target);
+          split(entry.target as HTMLElement);
+        }),
+      { rootMargin: "0px 0px 35% 0px" },
+    );
+    document.querySelectorAll<HTMLElement>("[data-split]").forEach((el) => near.observe(el));
 
     ScrollTrigger.batch("[data-reveal]", {
       start: "top 90%",
@@ -117,6 +134,8 @@ function initReveals() {
         });
       },
     });
+
+    return () => near.disconnect();
   });
 }
 

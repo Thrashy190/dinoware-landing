@@ -1,23 +1,34 @@
 ---
-import "@fontsource-variable/archivo/wdth.css";
 import "lenis/dist/lenis.css";
 import "@/styles/global.css";
+import archivoUrl from "@/assets/fonts/archivo-variable.woff2?url";
 
+import BrandSprite from "@/components/BrandSprite.astro";
 import Header from "@/components/Header.astro";
 import Cursor from "@/components/Cursor.astro";
 import Loader from "@/components/Loader.astro";
 import Contact from "@/sections/Contact.astro";
 import Footer from "@/sections/Footer.astro";
-import { site } from "@/data/site";
+import { site, socials } from "@/data/site";
 import type { ServiceId } from "@/data/services";
-import { getLocale, htmlLang, locales, ogLocale, type Localized } from "@/i18n/config";
+import { getLocale, htmlLang, locales, ogLocale, otherLocale, type Localized } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
 
 interface Props {
+  /** Page name; the home page leaves it out and gets the full brand title. */
   title?: string;
   description?: string;
   /** This page in every language; drives the language switch and hreflang. */
   paths: Localized;
+  /** Share image (1200x630) under /public, and its description. */
+  image?: string;
+  imageAlt?: string;
+  /** schema.org type of this page (WebPage, AboutPage, ContactPage…). */
+  pageType?: string;
+  /** Structured data for this page, added to the site-wide graph. */
+  schema?: Record<string, unknown>[];
+  /** Keep the page out of search results (thank-you, 404). */
+  noindex?: boolean;
   /** Service ticked by default in the contact form. */
   preselect?: ServiceId;
   /** Pages like the privacy notice end without the contact block. */
@@ -28,9 +39,62 @@ interface Props {
 
 const locale = getLocale(Astro);
 const t = ui[locale];
-const { title, description = t.siteDescription, paths, preselect, contact = true, intro = false } = Astro.props;
-const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${t.titleSuffix}`;
-const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+const {
+  title,
+  description = t.siteDescription,
+  paths,
+  image = `/og/site-${locale}.jpg`,
+  imageAlt = t.shareImageAlt,
+  pageType = "WebPage",
+  schema = [],
+  noindex = false,
+  preselect,
+  contact = true,
+  intro = false,
+} = Astro.props;
+
+const pageTitle = title ? `${title} | ${site.name}` : t.homeTitle;
+const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
+const url = absolute(paths[locale]);
+const home = absolute("/");
+
+// One graph per page: who publishes the site, the site itself, this page,
+// plus whatever the page adds (a service, a breadcrumb trail).
+const organizationId = `${home}#organization`;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": organizationId,
+      name: site.name,
+      url: home,
+      logo: { "@type": "ImageObject", url: absolute("/icon-512.png"), width: 512, height: 512 },
+      image: absolute(`/og/site-${locale}.jpg`),
+      description: t.siteDescription,
+      ...(socials.length > 0 && { sameAs: socials.map((social) => social.href) }),
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${home}#website`,
+      url: home,
+      name: site.name,
+      inLanguage: locales.map((l) => htmlLang[l]),
+      publisher: { "@id": organizationId },
+    },
+    {
+      "@type": pageType,
+      "@id": `${url}#webpage`,
+      url,
+      name: pageTitle,
+      description,
+      inLanguage: htmlLang[locale],
+      isPartOf: { "@id": `${home}#website` },
+      primaryImageOfPage: { "@type": "ImageObject", url: absolute(image), width: 1200, height: 630 },
+    },
+    ...schema,
+  ],
+};
 ---
 
 <!doctype html>
@@ -40,17 +104,36 @@ const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#091316" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={absolute(paths[locale])} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={url} />
     {locales.map((l) => <link rel="alternate" hreflang={htmlLang[l]} href={absolute(paths[l])} />)}
     <link rel="alternate" hreflang="x-default" href={absolute(paths.es)} />
+
+    <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#091316" />
+
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content={ogLocale[locale]} />
+    <meta property="og:locale:alternate" content={ogLocale[otherLocale(locale)]} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={absolute(paths[locale])} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={absolute(image)} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absolute(image)} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <meta name="generator" content={Astro.generator} />
     <script is:inline>
       // Hide reveal targets only when JS runs; if the motion bundle never
@@ -80,6 +163,7 @@ const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href 
     </script>
   </head>
   <body class="bg-ink-950 text-bone-100 overflow-x-clip">
+    <BrandSprite />
     {intro && <Loader />}
 
     <a

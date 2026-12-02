@@ -1,6 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
-import Logo from "@/components/Logo.astro";
+import FossilFallback from "@/components/FossilFallback.astro";
 import { services } from "@/data/services";
 import { getLocale } from "@/i18n/config";
 import { anchors, servicePath } from "@/i18n/routes";
@@ -37,7 +37,7 @@ const copy = {
     data-fossil
     data-cursor-zone="scan"
   >
-    <Logo variant="symbol" class="fossil-fallback absolute inset-0 m-auto h-auto w-[80%] text-bone-100" decorative />
+    <FossilFallback class="fossil-fallback absolute inset-0 m-auto h-auto w-[78%]" />
     <canvas class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
   </div>
 
@@ -90,7 +90,7 @@ const copy = {
 
 <script>
   import { SCENE_READY } from "@/scripts/intro";
-  import { supportsWebGL } from "@/scripts/three/webgl";
+  import { webglTier } from "@/scripts/three/webgl";
 
   const stage = document.querySelector<HTMLElement>("[data-fossil]");
   // The flag covers the case where this runs before the intro listens.
@@ -102,7 +102,8 @@ const copy = {
   // The flat symbol only shows when there is no 3D to show instead.
   const showFallback = () => stage?.classList.add("is-flat");
 
-  if (stage && supportsWebGL()) {
+  // The 3D model needs a real GPU; without one the SVG version stays.
+  if (stage && webglTier() === "hardware") {
     import("@/scripts/three/fossil")
       .then(({ mountFossil }) => mountFossil(stage))
       .catch((error) => {

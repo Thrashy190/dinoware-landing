@@ -123,6 +123,24 @@ const catalog: Tech[] = [
 
 const byName = new Map(catalog.map((tech) => [tech.name, tech]));
 
+/** Every technology, for the icon sprite. */
+export const allTech = catalog;
+
+/** Stable id for a technology's icon: "C#" -> "csharp", ".NET" -> "dotnet". */
+export function techSlug(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/#/g, "sharp")
+    .replace(/\./g, "dot")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** Where pages reference a technology's icon (see src/pages/tech-icons.svg.ts). */
+export function techIconHref(name: string) {
+  return `/tech-icons.svg#${techSlug(name)}`;
+}
+
 export function getTech(name: string): Tech {
   const tech = byName.get(name);
   if (!tech) throw new Error(`Unknown technology: ${name}`);

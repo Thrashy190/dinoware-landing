@@ -1,0 +1,25 @@
+---
+import {
+  SYMBOL_PATH,
+  SYMBOL_VIEWBOX,
+  WORDMARK_DINO_PATH,
+  WORDMARK_VIEWBOX,
+  WORDMARK_WARE_PATH,
+} from "@/brand/marks";
+---
+
+<!--
+  The brand marks, defined once per page. Logo.astro and the hero fallback
+  reference them with <use>, so the long paths aren't repeated in the HTML.
+-->
+<svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="dw-symbol" viewBox={SYMBOL_VIEWBOX}>
+      <path fill-rule="evenodd" d={SYMBOL_PATH}></path>
+    </symbol>
+    <symbol id="dw-wordmark" viewBox={WORDMARK_VIEWBOX}>
+      <path fill="currentColor" fill-rule="evenodd" d={WORDMARK_DINO_PATH}></path>
+      <path fill="var(--color-teal-500)" fill-rule="evenodd" d={WORDMARK_WARE_PATH}></path>
+    </symbol>
+  </defs>
+</svg>

@@ -10,16 +10,23 @@ const locale = getLocale(Astro);
 const meta = {
   es: {
     title: "Nosotros",
-    description: "Conoce la esencia de Dinoware: la fuerza del Jurásico unida a la tecnología de punta.",
+    description:
+      "Conoce a Dinoware: un equipo de ingenieros de software y nube, nuestra misión, nuestra visión y cómo trabajamos con cada cliente.",
   },
   en: {
     title: "About us",
-    description: "Discover the essence of Dinoware: a fusion of Jurassic strength and cutting-edge technology.",
+    description:
+      "Meet Dinoware: a team of software and cloud engineers, our mission, our vision and how we work with every client.",
   },
 }[locale];
 ---
 
-<Layout title={meta.title} description={meta.description} paths={paths.about}>
+<Layout
+  title={meta.title}
+  description={meta.description}
+  paths={paths.about}
+  pageType="AboutPage"
+>
   <AboutUs />
   <Team tone="about" />
   <Faq />

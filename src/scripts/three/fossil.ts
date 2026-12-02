@@ -3,7 +3,8 @@
  *
  * The traced symbol is split twice: by its own cracks (the subpaths of the
  * logo) and by a seeded Voronoi diagram, so every shard is a real piece of
- * the logo.
+ * the logo. The split is precomputed by scripts/fossil-shards.mjs; here the
+ * shards are only extruded.
  *
  * Intro: the fossil first exists only as a wireframe, the drawing. A
  * scanning plane sweeps from tail to horns and turns what it passes into
@@ -12,14 +13,9 @@
  * in so it reads as an engineering diagram.
  */
 import * as THREE from "three";
-import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
-import polygonClipping, {
-  type MultiPolygon,
-  type Pair,
-  type Ring,
-} from "polygon-clipping";
-import { SYMBOL_PATH, SYMBOL_VIEWBOX } from "@/brand/marks";
-import { gsap, introReady, reducedMotion, ScrollTrigger } from "../motion";
+import fossilShards from "@/data/fossil-shards.json";
+import { gsap, introReady, ScrollTrigger } from "../motion";
+import { canAnimateWebGL } from "./webgl";
 import {
   createRenderer,
   fitDistance,
@@ -29,9 +25,8 @@ import {
   trackPointer,
 } from "./stage";
 
-const SYMBOL_WIDTH = 6;
+const SYMBOL_WIDTH = fossilShards.width;
 const DEPTH = 0.46;
-const SEED_COUNT = 34;
 const BASE_ROTATION = { x: 0.1, y: -0.42 };
 
 const COLORS = {
@@ -80,158 +75,6 @@ function mulberry32(seed: number) {
   };
 }
 
-function closeRing(points: Pair[]): Ring {
-  const [first] = points;
-  const last = points[points.length - 1];
-  return first[0] === last[0] && first[1] === last[1]
-    ? points
-    : [...points, first];
-}
-
-function inRing([x, y]: Pair, ring: Ring) {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i];
-    const [xj, yj] = ring[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)
-      inside = !inside;
-  }
-  return inside;
-}
-
-function inShape(point: Pair, shape: MultiPolygon) {
-  return shape.some(
-    ([outer, ...holes]) =>
-      inRing(point, outer) && !holes.some((h) => inRing(point, h)),
-  );
-}
-
-function ringArea(ring: Ring) {
-  let area = 0;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    area += (ring[j][0] + ring[i][0]) * (ring[j][1] - ring[i][1]);
-  }
-  return Math.abs(area / 2);
-}
-
-function centroid(ring: Ring): Pair {
-  let x = 0;
-  let y = 0;
-  const n = ring.length - 1;
-  for (let i = 0; i < n; i++) {
-    x += ring[i][0];
-    y += ring[i][1];
-  }
-  return [x / n, y / n];
-}
-
-/** Keeps the side of the line through `mid` (normal `n`) that holds the seed. */
-function clipHalfPlane(poly: Pair[], n: Pair, mid: Pair): Pair[] {
-  const out: Pair[] = [];
-  const side = (p: Pair) => (p[0] - mid[0]) * n[0] + (p[1] - mid[1]) * n[1];
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i];
-    const b = poly[(i + 1) % poly.length];
-    const sa = side(a);
-    const sb = side(b);
-    if (sa <= 0) out.push(a);
-    if (sa <= 0 !== sb <= 0) {
-      const t = sa / (sa - sb);
-      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
-    }
-  }
-  return out;
-}
-
-function voronoiCell(
-  seed: Pair,
-  seeds: Pair[],
-  box: [number, number, number, number],
-): Ring {
-  const [x0, y0, x1, y1] = box;
-  let cell: Pair[] = [
-    [x0, y0],
-    [x1, y0],
-    [x1, y1],
-    [x0, y1],
-  ];
-  for (const other of seeds) {
-    if (other === seed) continue;
-    const normal: Pair = [other[0] - seed[0], other[1] - seed[1]];
-    const mid: Pair = [(seed[0] + other[0]) / 2, (seed[1] + other[1]) / 2];
-    cell = clipHalfPlane(cell, normal, mid);
-    if (cell.length < 3) break;
-  }
-  return closeRing(cell);
-}
-
-/** The symbol as polygons in world units, centered on the origin, y up. */
-function symbolPolygons(): MultiPolygon {
-  const [, , width, height] = SYMBOL_VIEWBOX.split(" ").map(Number);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${SYMBOL_VIEWBOX}"><path fill-rule="evenodd" d="${SYMBOL_PATH}"/></svg>`;
-  const { paths } = new SVGLoader().parse(svg);
-  const scale = SYMBOL_WIDTH / width;
-  const toPair = (v: THREE.Vector2): Pair => [
-    (v.x - width / 2) * scale,
-    -(v.y - height / 2) * scale,
-  ];
-
-  const polygons: MultiPolygon = [];
-  for (const path of paths) {
-    for (const shape of path.toShapes()) {
-      const { shape: outer, holes } = shape.extractPoints(8);
-      polygons.push([
-        closeRing(outer.map(toPair)),
-        ...holes.map((h) => closeRing(h.map(toPair))),
-      ]);
-    }
-  }
-  return polygons;
-}
-
-function shatter(shape: MultiPolygon, random: () => number) {
-  const xs = shape.flatMap(([outer]) => outer.map((p) => p[0]));
-  const ys = shape.flatMap(([outer]) => outer.map((p) => p[1]));
-  const box: [number, number, number, number] = [
-    Math.min(...xs) - 0.1,
-    Math.min(...ys) - 0.1,
-    Math.max(...xs) + 0.1,
-    Math.max(...ys) + 0.1,
-  ];
-  const area = shape.reduce(
-    (sum, [outer, ...holes]) =>
-      sum + ringArea(outer) - holes.reduce((s, h) => s + ringArea(h), 0),
-    0,
-  );
-  const minDistance = Math.sqrt(area / SEED_COUNT) * 0.78;
-
-  // Poisson-like sampling inside the silhouette keeps shards evenly sized.
-  const seeds: Pair[] = [];
-  for (
-    let attempt = 0;
-    attempt < 6000 && seeds.length < SEED_COUNT;
-    attempt++
-  ) {
-    const candidate: Pair = [
-      box[0] + random() * (box[2] - box[0]),
-      box[1] + random() * (box[3] - box[1]),
-    ];
-    if (!inShape(candidate, shape)) continue;
-    if (
-      seeds.every(
-        (s) =>
-          Math.hypot(s[0] - candidate[0], s[1] - candidate[1]) > minDistance,
-      )
-    ) {
-      seeds.push(candidate);
-    }
-  }
-
-  return seeds.flatMap((seed) =>
-    polygonClipping.intersection(shape, [voronoiCell(seed, seeds, box)]),
-  );
-}
-
 export function mountFossil(stage: HTMLElement) {
   const canvas = stage.querySelector("canvas");
   const fallback = stage.querySelector<HTMLElement>(".fossil-fallback");
@@ -242,7 +85,7 @@ export function mountFossil(stage: HTMLElement) {
   renderer.localClippingEnabled = true;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-  const still = reducedMotion.matches;
+  const still = !canAnimateWebGL();
 
   scene.add(new THREE.HemisphereLight(COLORS.sky, COLORS.ground, 1.1));
   const key = new THREE.DirectionalLight(COLORS.keyLight, 2.4);
@@ -289,21 +132,15 @@ export function mountFossil(stage: HTMLElement) {
 
   const random = mulberry32(1254);
   const shards: Shard[] = [];
-  let minX = Infinity;
-  let maxX = -Infinity;
+  const minX = fossilShards.minX;
+  const maxX = fossilShards.maxX;
+  const toVectors = (ring: number[][]) => ring.map(([x, y]) => new THREE.Vector2(x, y));
 
-  for (const [outer, ...holes] of shatter(symbolPolygons(), random)) {
-    if (outer.length < 4) continue;
-    const [cx, cy] = centroid(outer);
-    outer.forEach(([x]) => {
-      minX = Math.min(minX, x);
-      maxX = Math.max(maxX, x);
-    });
-    const local = (ring: Ring) =>
-      ring.slice(0, -1).map(([x, y]) => new THREE.Vector2(x - cx, y - cy));
-
-    const shape = new THREE.Shape(local(outer));
-    holes.forEach((hole) => shape.holes.push(new THREE.Path(local(hole))));
+  for (const { center, rings } of fossilShards.shards) {
+    const [cx, cy] = center;
+    const [outer, ...holes] = rings;
+    const shape = new THREE.Shape(toVectors(outer));
+    holes.forEach((hole) => shape.holes.push(new THREE.Path(toVectors(hole))));
 
     const geometry = new THREE.ExtrudeGeometry(shape, {
       depth: DEPTH,

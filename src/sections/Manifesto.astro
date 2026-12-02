@@ -25,14 +25,17 @@ const copy = {
   const el = document.querySelector<HTMLElement>("[data-manifesto]");
   if (el) {
     const mm = gsap.matchMedia();
-    // Words light up with scroll progress so the statement reads at reading pace.
+    // Words light up with scroll progress so the statement reads at reading
+    // pace. They start dim but never below 3:1 contrast, so the text stays
+    // legible before it lights up.
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const split = SplitText.create(el, { type: "words" });
+      const split = SplitText.create(el, { type: "words", aria: "none" });
+      const lit = split.words.map((word) => getComputedStyle(word).color);
       gsap.fromTo(
         split.words,
-        { opacity: 0.12 },
+        { color: "#557580" },
         {
-          opacity: 1,
+          color: (index: number) => lit[index],
           ease: "none",
           stagger: 0.1,
           scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true },
