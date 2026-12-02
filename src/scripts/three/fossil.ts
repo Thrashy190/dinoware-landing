@@ -360,7 +360,7 @@ export function mountFossil(stage: HTMLElement) {
   scanner.add(sheet, edge);
   fossil.add(scanner);
 
-  const state = { burst: 0, tiltX: 0, tiltY: 0, scan: still ? 1 : 0, wire: still ? 0 : 1, glow: 0, turn: 0 };
+  const state = { burst: 0, tiltX: 0, tiltY: 0, scan: still ? 1 : 0, wire: 0, glow: 0, turn: 0 };
   const scanStart = minX - 0.35;
   const scanEnd = maxX + 0.35;
   const tmp = new THREE.Vector3();
@@ -408,7 +408,7 @@ export function mountFossil(stage: HTMLElement) {
 
   layout();
   render();
-  gsap.to(fallback, { autoAlpha: 0, duration: still ? 0 : 0.35 });
+  gsap.set(fallback, { autoAlpha: 0 });
 
   if (still) return;
 
@@ -417,7 +417,7 @@ export function mountFossil(stage: HTMLElement) {
   introReady.then(() => {
     gsap
       .timeline({
-        delay: 0.25,
+        delay: 0.15,
         onComplete: () => {
           // Done scanning: stop clipping and let the edges belong to scroll.
           faceMaterial.clippingPlanes = [];
@@ -426,11 +426,13 @@ export function mountFossil(stage: HTMLElement) {
           faceMaterial.needsUpdate = sideMaterial.needsUpdate = wireMaterial.needsUpdate = true;
         },
       })
-      .to(state, { glow: 1, duration: 0.3, ease: "power1.out" })
-      .to(state, { scan: 1, duration: 2.6, ease: "power2.inOut" }, 0)
-      .to(state, { turn: 1, duration: 3.2, ease: "expo.out" }, 0)
-      .to(state, { glow: 0, duration: 0.4, ease: "power1.in" }, 2.3)
-      .to(state, { wire: 0, duration: 0.8, ease: "power2.out" }, 2.4);
+      // The drawing appears first, then the scan sweeps tail to horns.
+      .to(state, { wire: 1, duration: 0.8, ease: "power2.out" })
+      .to(state, { turn: 1, duration: 3.8, ease: "expo.out" }, 0)
+      .to(state, { glow: 1, duration: 0.3, ease: "power1.out" }, 0.55)
+      .to(state, { scan: 1, duration: 2.6, ease: "power2.inOut" }, 0.55)
+      .to(state, { glow: 0, duration: 0.4, ease: "power1.in" }, 2.85)
+      .to(state, { wire: 0, duration: 0.8, ease: "power2.out" }, 2.95);
   });
 
   ScrollTrigger.create({

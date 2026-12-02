@@ -1,4 +1,5 @@
 ---
+import Logo from "@/components/Logo.astro";
 import { SYMBOL_PATH, SYMBOL_VIEWBOX } from "@/brand/marks";
 import { getLocale } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
@@ -7,20 +8,28 @@ const t = ui[getLocale(Astro)];
 ---
 
 <!--
-  Intro screen. Only shown on the first page of a visit (see the inline
-  script in Layout); the symbol's outline traces itself as the page loads,
-  then the screen lifts away with a fractured edge.
+  Intro screen, shown when someone starts the site on the home page (see
+  the inline script in Layout). The symbol's outline traces itself as the
+  page loads, turns solid, the name appears, and the screen lifts away with
+  a fractured edge.
 -->
 <div id="loader" class="loader" aria-hidden="true">
   <div class="loader-inner">
     <svg viewBox={SYMBOL_VIEWBOX} class="loader-mark">
       <path class="loader-path" pathLength="1" fill-rule="evenodd" d={SYMBOL_PATH}></path>
     </svg>
-    <div class="loader-meta">
-      <span>{t.loader}</span>
-      <span class="loader-count tabular-nums">000</span>
+    <div class="loader-foot">
+      <div class="loader-progress">
+        <div class="loader-meta">
+          <span>{t.loader}</span>
+          <span class="loader-count tabular-nums">000</span>
+        </div>
+        <div class="loader-track"><span class="loader-bar"></span></div>
+      </div>
+      <div class="loader-word">
+        <Logo variant="wordmark" class="h-auto w-full text-bone-100" decorative />
+      </div>
     </div>
-    <div class="loader-track"><span class="loader-bar"></span></div>
   </div>
 </div>
 
@@ -43,7 +52,7 @@ const t = ui[getLocale(Astro)];
   }
 
   .loader-inner {
-    width: min(62vw, 360px);
+    width: min(64vw, 380px);
   }
 
   .loader-mark {
@@ -63,8 +72,17 @@ const t = ui[getLocale(Astro)];
     stroke-dashoffset: 1;
   }
 
-  .loader-meta {
+  /* Progress and wordmark share one slot: one hands over to the other. */
+  .loader-foot {
+    display: grid;
     margin-top: 2.25rem;
+  }
+
+  .loader-foot > * {
+    grid-area: 1 / 1;
+  }
+
+  .loader-meta {
     display: flex;
     justify-content: space-between;
     font-family: var(--font-mono);
@@ -90,5 +108,12 @@ const t = ui[getLocale(Astro)];
     background-color: var(--color-teal-400);
     transform: scaleX(0);
     transform-origin: left;
+  }
+
+  .loader-word {
+    align-self: center;
+    padding-inline: 8%;
+    visibility: hidden;
+    opacity: 0;
   }
 </style>

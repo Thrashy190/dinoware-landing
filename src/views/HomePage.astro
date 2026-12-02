@@ -6,18 +6,16 @@ import Process from "@/sections/Process.astro";
 import Manifesto from "@/sections/Manifesto.astro";
 import Cases from "@/sections/Cases.astro";
 import Technologies from "@/sections/Technologies.astro";
-import Team from "@/sections/Team.astro";
 import Faq from "@/sections/Faq.astro";
 import { paths } from "@/i18n/routes";
 ---
 
-<Layout paths={paths.home}>
+<Layout paths={paths.home} intro>
   <Hero />
   <Services />
   <Process />
   <Manifesto />
   <Cases />
   <Technologies />
-  <Team />
   <Faq />
 </Layout>

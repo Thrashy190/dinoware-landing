@@ -21,17 +21,19 @@ interface Props {
   preselect?: ServiceId;
   /** Pages like the privacy notice end without the contact block. */
   contact?: boolean;
+  /** Play the intro screen when someone starts the site on this page. */
+  intro?: boolean;
 }
 
 const locale = getLocale(Astro);
 const t = ui[locale];
-const { title, description = t.siteDescription, paths, preselect, contact = true } = Astro.props;
+const { title, description = t.siteDescription, paths, preselect, contact = true, intro = false } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${t.titleSuffix}`;
 const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 ---
 
 <!doctype html>
-<html lang={htmlLang[locale]}>
+<html lang={htmlLang[locale]} data-intro={intro ? "true" : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -55,23 +57,29 @@ const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href 
       (function () {
         var root = document.documentElement;
         root.classList.add("js");
-        // The intro screen plays once per visit, never with reduced motion.
+        // The intro screen plays whenever someone starts the site on a page
+        // that has one (arriving from outside, or reloading), but not when
+        // moving between pages of the site. Never with reduced motion.
         try {
           var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          if (!reduce && !sessionStorage.getItem("dw-intro")) root.classList.add("is-loading");
+          var entry = performance.getEntriesByType("navigation")[0];
+          var type = entry ? entry.type : "navigate";
+          var internal = document.referrer && new URL(document.referrer).origin === location.origin;
+          var starting = type === "reload" || (type !== "back_forward" && !internal);
+          if (root.dataset.intro === "true" && !reduce && starting) root.classList.add("is-loading");
         } catch (error) {}
         setTimeout(function () {
           if (!root.classList.contains("motion-ready")) root.classList.remove("js", "is-loading");
         }, 3000);
-        // Hard cap: nobody waits on the intro for more than 6s.
+        // Hard cap: nobody waits on the intro for more than 7s.
         setTimeout(function () {
           root.classList.remove("is-loading");
-        }, 6000);
+        }, 7000);
       })();
     </script>
   </head>
   <body class="bg-ink-950 text-bone-100 overflow-x-clip">
-    <Loader />
+    {intro && <Loader />}
 
     <a
       href="#main"

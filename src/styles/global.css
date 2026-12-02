@@ -327,6 +327,15 @@
 }
 
 /*
+ * Hero fallback: with JS the 3D scene takes the stage and the flat symbol
+ * waits, so it never flashes before the scene loads. Without JS (no `.js`),
+ * or when WebGL is missing (`.is-flat`), the flat symbol shows.
+ */
+.js .fossil-stage:not(.is-flat) .fossil-fallback {
+  visibility: hidden;
+}
+
+/*
  * Motion gates. `.js` is set inline in <head>; elements stay visible when
  * scripts fail (a timeout removes `.js`) or the user prefers reduced motion.
  */

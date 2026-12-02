@@ -1,4 +1,5 @@
-import { getLenis, gsap, reducedMotion, ScrollTrigger } from "./motion";
+import { introShown } from "./intro";
+import { getLenis, gsap, introReady, reducedMotion, ScrollTrigger } from "./motion";
 
 /** Hover opens after a short intent delay and closes with some slack. */
 const OPEN_DELAY = 90;
@@ -150,6 +151,14 @@ function initMobileMenu(header: HTMLElement) {
 export function initHeader() {
   const header = document.getElementById("site-header");
   if (!header) return;
+
+  // After the intro screen, the header is the first thing to arrive.
+  if (introShown && !reducedMotion.matches) {
+    gsap.set(header, { yPercent: -120 });
+    introReady.then(() =>
+      gsap.to(header, { yPercent: 0, duration: 1, ease: "expo.out", clearProps: "transform" }),
+    );
+  }
 
   const panel = initServicesPanel(header);
   const mobile = initMobileMenu(header);

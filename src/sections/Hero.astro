@@ -98,12 +98,20 @@ const copy = {
     window.dispatchEvent(new Event(SCENE_READY));
   };
 
+  // The flat symbol only shows when there is no 3D to show instead.
+  const showFallback = () => stage?.classList.add("is-flat");
+
   if (stage && supportsWebGL()) {
     import("@/scripts/three/fossil")
       .then(({ mountFossil }) => mountFossil(stage))
-      .catch((error) => console.error("Fossil scene failed to load", error))
+      .catch((error) => {
+        console.error("Fossil scene failed to load", error);
+        showFallback();
+      })
       .finally(ready);
   } else {
+    showFallback();
     ready();
   }
 </script>
+
