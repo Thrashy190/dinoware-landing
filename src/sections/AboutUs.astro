@@ -1,171 +1,94 @@
 ---
-import { Icon } from "astro-icon/components";
+import Logo from "@/components/Logo.astro";
+
+const pillars = [
+  {
+    title: "Our mission",
+    body: "Drive digital evolution by creating innovative, efficient, and human-centered software that addresses real-world challenges and empowers organizations to thrive in a fast-paced world.",
+  },
+  {
+    title: "Our vision",
+    body: "To become pioneers in tech innovation by delivering meaningful digital solutions that not only solve problems but inspire the next era of transformation.",
+  },
+];
+
+const objectives = [
+  "Build scalable, sustainable, and user-focused digital experiences.",
+  "Reduce development time without compromising quality.",
+  "Leverage modern, innovative tools as part of our tech stack.",
+  "Establish long-lasting, trust-based relationships with each client.",
+];
 ---
 
-<section
-  class="w-full bg-primary text-white px-6 py-24 relative overflow-hidden"
->
-  <!-- Floating decorative bubbles -->
-  <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-    <svg
-      class="absolute left-20 top-10 w-64 h-64 opacity-10 animate-float-slow"
-      viewBox="0 0 200 200"
+<section class="relative isolate overflow-hidden bg-ink-950 pb-32 pt-36 lg:pb-44 lg:pt-48">
+  <Logo
+    variant="symbol"
+    class="pointer-events-none absolute -right-[12vw] top-1/2 -z-10 h-auto w-[min(78vw,980px)] -translate-y-1/2 text-ink-800"
+    decorative
+  />
+  <div class="mx-auto max-w-7xl px-5 md:px-8">
+    <h1
+      data-split
+      class="font-display text-5xl font-semibold leading-none text-bone-50 sm:text-7xl lg:text-8xl"
     >
-      <circle cx="100" cy="100" r="80" fill="white"></circle>
-    </svg>
-    <svg
-      class="absolute right-10 top-1/4 w-48 h-48 opacity-10 animate-float-medium"
-      viewBox="0 0 200 200"
-    >
-      <circle cx="100" cy="100" r="70" fill="white"></circle>
-    </svg>
-    <svg
-      class="absolute left-10 bottom-10 w-56 h-56 opacity-10 animate-float-fast"
-      viewBox="0 0 200 200"
-    >
-      <circle cx="100" cy="100" r="60" fill="white"></circle>
-    </svg>
-    <svg
-      class="absolute right-20 bottom-1/4 w-40 h-40 opacity-10 animate-float-medium"
-      viewBox="0 0 200 200"
-    >
-      <circle cx="100" cy="100" r="50" fill="white"></circle>
-    </svg>
-  </div>
-
-  <!-- Title -->
-  <div class="max-w-5xl mx-auto text-center mb-20 relative z-10">
-    <h1 class="text-4xl md:text-5xl font-extrabold mb-4">About Us</h1>
-    <p class="text-lg md:text-xl text-white/80">
+      About us
+    </h1>
+    <p data-reveal data-reveal-delay="0.3" class="mt-8 max-w-xl text-xl leading-relaxed text-fog-300">
       Discover the essence of Dinoware: a fusion of Jurassic strength and
       cutting-edge technology.
     </p>
   </div>
-
-  <!-- Who We Are -->
-  <div class="max-w-6xl mx-auto grid-cols-2 gap-10 mb-20 relative z-10">
-    <div
-      class="bg-white/10 rounded-xl p-8 shadow-lg flex flex-col items-center text-center"
-    >
-      <div class="text-primary bg-white rounded-full p-4 shadow-lg mb-6">
-        <Icon name="people-group-solid" class="w-20 h-20" />
-      </div>
-      <h2 class="text-3xl font-bold mb-4">Who We Are</h2>
-      <p class="text-lg text-white/90">
-        At Dinoware, we merge the spirit of innovation with the strength of the
-        Jurassic era. We are a team of tech strategists, designers, and
-        engineers committed to building digital solutions that transform
-        businesses into evolutionary leaders.
-      </p>
-    </div>
-  </div>
-
-  <!-- Mission and Vision -->
-  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 mb-20 relative z-10">
-    <div
-      class="bg-white/10 rounded-xl p-8 shadow-lg flex flex-col items-center text-center"
-    >
-      <div class="text-primary bg-white rounded-full p-4 shadow-lg mb-6">
-        <Icon name="bullseye-solid" class="w-16 h-16" />
-      </div>
-      <h3 class="text-2xl font-bold mb-2">Our Mission</h3>
-      <p class="text-white/90">
-        Drive digital evolution by creating innovative, efficient, and
-        human-centered software that addresses real-world challenges and
-        empowers organizations to thrive in a fast-paced world.
-      </p>
-    </div>
-    <div
-      class="bg-white/10 rounded-xl p-8 shadow-lg flex flex-col items-center text-center"
-    >
-      <div class="text-primary bg-white rounded-full p-4 shadow-lg mb-6">
-        <Icon name="eye-solid" class="w-16 h-16" />
-      </div>
-      <h3 class="text-2xl font-bold mb-2">Our Vision</h3>
-      <p class="text-white/90">
-        To become pioneers in tech innovation by delivering meaningful digital
-        solutions that not only solve problems but inspire the next era of
-        transformation.
-      </p>
-    </div>
-  </div>
-
-  <!-- Objectives -->
-  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 mb-20 relative z-10">
-    <div class="bg-white/10 rounded-xl p-8 shadow-lg text-white/90 text-lg">
-      <h2 class="text-3xl font-bold text-center mb-6">Our Objectives</h2>
-      <ul class="list-disc space-y-3 pl-6">
-        <li>
-          Build scalable, sustainable, and user-focused digital experiences.
-        </li>
-        <li>Reduce development time without compromising quality.</li>
-        <li>Leverage modern, innovative tools as part of our tech stack.</li>
-        <li>
-          Establish long-lasting, trust-based relationships with each client.
-        </li>
-      </ul>
-    </div>
-    <div
-      class="bg-white/10 rounded-xl p-8 shadow-lg flex flex-col items-center text-center justify-center"
-    >
-      <Icon name="rocket-solid" class="w-16 h-16 text-white/80 mb-4" />
-      <p class="text-xl text-white/80">
-        We’re not just building software — we’re engineering evolution.
-      </p>
-    </div>
-  </div>
-
-  <!-- Call to Action -->
-  <div class="text-center relative z-10">
-    <a
-      href="/#contact"
-      class="inline-block bg-white text-primary font-bold py-4 px-10 rounded-full shadow-lg transition-all duration-300 hover:scale-105"
-      ><span class="z-10"> Let’s bring your digital vision to life! </span>
-    </a>
-  </div>
 </section>
 
-<style>
-  @keyframes float-slow {
-    0% {
-      transform: translateY(0) translateX(0);
-    }
-    50% {
-      transform: translateY(-20px) translateX(10px);
-    }
-    100% {
-      transform: translateY(0) translateX(0);
-    }
-  }
-  @keyframes float-medium {
-    0% {
-      transform: translateY(0) translateX(0);
-    }
-    50% {
-      transform: translateY(-30px) translateX(-15px);
-    }
-    100% {
-      transform: translateY(0) translateX(0);
-    }
-  }
-  @keyframes float-fast {
-    0% {
-      transform: translateY(0) translateX(0);
-    }
-    50% {
-      transform: translateY(-40px) translateX(20px);
-    }
-    100% {
-      transform: translateY(0) translateX(0);
-    }
-  }
-  .animate-float-slow {
-    animation: float-slow 12s ease-in-out infinite;
-  }
-  .animate-float-medium {
-    animation: float-medium 9s ease-in-out infinite;
-  }
-  .animate-float-fast {
-    animation: float-fast 6s ease-in-out infinite;
-  }
-</style>
+<section class="relative bg-ink-900 pb-28 fracture-top lg:pb-40" aria-labelledby="who-title">
+  <div class="mx-auto max-w-7xl px-5 md:px-8">
+    <div class="grid gap-8 lg:grid-cols-12">
+      <h2 id="who-title" class="font-display text-2xl font-semibold text-teal-400 lg:col-span-4">
+        Who we are
+      </h2>
+      <p
+        data-split
+        class="text-2xl font-medium leading-snug text-bone-50 sm:text-3xl lg:col-span-8 lg:text-[2.1rem]"
+      >
+        At Dinoware, we merge the spirit of innovation with the strength of the
+        Jurassic era. We are a team of tech strategists, designers, and engineers
+        committed to building digital solutions that transform businesses into
+        evolutionary leaders.
+      </p>
+    </div>
+
+    <div class="mt-20 grid gap-5 md:grid-cols-2 lg:mt-28">
+      {
+        pillars.map((pillar) => (
+          <article class="frame p-8 sm:p-10" style="--cut: 24px; --frame-fill: var(--color-ink-850);" data-reveal>
+            <h3 class="font-display text-2xl font-semibold text-bone-50">{pillar.title}</h3>
+            <p class="mt-4 text-lg leading-relaxed text-fog-300">{pillar.body}</p>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="mt-24 grid gap-10 lg:mt-32 lg:grid-cols-12">
+      <h2 class="font-display text-2xl font-semibold text-teal-400 lg:col-span-4">
+        Our objectives
+      </h2>
+      <ul class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8" role="list">
+        {
+          objectives.map((objective) => (
+            <li class="flex gap-4 text-lg leading-relaxed text-bone-100" data-reveal>
+              <span class="chamfer mt-2 h-3 w-3 shrink-0 bg-teal-500" style="--cut: 4px;" aria-hidden="true" />
+              {objective}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <p
+      data-split
+      class="font-display mt-28 max-w-[22ch] text-[clamp(2rem,4.6vw,4.2rem)] font-semibold leading-[1.05] text-bone-50 lg:mt-40"
+    >
+      We’re not just building software. <span class="text-teal-400">We’re engineering evolution.</span>
+    </p>
+  </div>
+</section>

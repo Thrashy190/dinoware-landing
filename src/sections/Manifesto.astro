@@ -1,0 +1,34 @@
+<section class="relative bg-ink-950 py-32 lg:py-52" aria-label="Manifesto">
+  <div class="mx-auto max-w-7xl px-5 md:px-8">
+    <p
+      data-manifesto
+      class="font-display max-w-[19ch] text-[clamp(2.4rem,6.4vw,6.2rem)] font-semibold leading-[1.02] text-bone-50"
+    >
+      We don’t just build software. <span class="text-teal-400">We engineer evolution.</span>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { gsap, SplitText } from "@/scripts/motion";
+
+  const el = document.querySelector<HTMLElement>("[data-manifesto]");
+  if (el) {
+    const mm = gsap.matchMedia();
+    // Words light up with scroll progress so the statement reads at reading pace.
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const split = SplitText.create(el, { type: "words" });
+      gsap.fromTo(
+        split.words,
+        { opacity: 0.12 },
+        {
+          opacity: 1,
+          ease: "none",
+          stagger: 0.1,
+          scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true },
+        },
+      );
+      return () => split.revert();
+    });
+  }
+</script>

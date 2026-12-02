@@ -1,67 +1,66 @@
 ---
-import stripes from "@/assets/stripes.svg";
-import logo from "@/assets/dinoware-logo.svg";
-import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import Logo from "@/components/Logo.astro";
 ---
 
 <section
-  class="relative min-h-[700px] flex justify-center items-center bg-primary overflow-hidden"
   id="home"
+  class="relative isolate flex min-h-[100dvh] flex-col justify-center overflow-hidden bg-ink-950 pb-16 pt-20 lg:pb-0 lg:pt-[72px]"
 >
-  <Image
-    src={stripes}
-    alt="Stripes superior rotado"
-    class="absolute top-0 left-0 w-[800px] rotate-180 pointer-events-none z-0 opacity-10"
-  />
-
-  <div class="relative flex items-center justify-end px-6 md:px-24 py-16">
-    <div
-      class="absolute inset-0 flex justify-center items-center md:hidden pointer-events-none z-0"
-    >
-      <Image src={logo} alt="Logo de fondo" class="w-[500px] opacity-20" />
-    </div>
-
-    <div
-      class="max-w-xl flex flex-col justify-center items-center gap-10 text-right z-10"
-    >
-      <h1
-        class="text-white text-3xl lg:text-4xl xl:text-5xl flex flex-col justify-center items-center"
-      >
-        <span class="font-extrabold pb-8 text-secondary">Together,</span>
-        <span class="text-2xl lg:text-4xl xl:text-5xl"
-          >We Build Tomorrow’s Tech</span
-        >
-      </h1>
-
-      <a
-        href="/#contact"
-        class="group relative bg-white text-primary font-bold py-4 px-8 rounded-full shadow-lg transition-all duration-300 hover:scale-105 heartbeat flex items-center gap-3"
-      >
-        <span class="z-10">
-          Transform Your Future, Start Creating Tech Here!!</span
-        >
-        <svg
-          class="w-6 h-6 transition-transform duration-300 group-hover:scale-125 group-hover:rotate-6"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-        >
-          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
-        </svg>
-      </a>
-    </div>
+  <!-- 3D stage: in flow above the copy on mobile, bleeding off the right edge on desktop. -->
+  <div
+    class="fossil-stage relative mx-auto h-[36vh] w-full max-w-xl sm:h-[42vh] lg:absolute lg:inset-y-0 lg:right-0 lg:my-auto lg:h-[78vh] lg:max-h-[760px] lg:w-[58vw] lg:max-w-none"
+    data-fossil
+  >
+    <Logo
+      variant="symbol"
+      class="fossil-fallback absolute inset-0 m-auto h-auto w-[80%] text-bone-100"
+      decorative
+    />
+    <canvas class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
   </div>
 
-  <!-- <div class="relative hidden md:flex items-center justify-center">
-    <Image
-      src={logo}
-      alt="Logo"
-      class="w-[300px] lg:w-[350px] xl:w-[500px] z-10 pointer-events-none"
-    />
-  </div> -->
-
-  <Image
-    src={stripes}
-    alt="Stripes inferior"
-    class="absolute bottom-0 right-0 w-[800px] pointer-events-none z-0 opacity-10 hidden md:flex"
-  />
+  <div class="relative z-10 mx-auto w-full max-w-7xl px-5 md:px-8">
+    <div class="max-w-[38rem]">
+      <h1
+        data-split
+        data-reveal-delay="0.15"
+        class="font-display text-[2.55rem] font-semibold leading-[1.04] text-bone-50 sm:text-6xl lg:text-[4.1rem] xl:text-[4.6rem]"
+      >
+        Together, we build <span class="text-teal-400">tomorrow’s tech.</span>
+      </h1>
+      <p
+        data-reveal
+        data-reveal-delay="0.45"
+        class="mt-6 max-w-[30rem] text-lg leading-relaxed text-fog-300 lg:mt-8"
+      >
+        We blend history, science, and technology to create digital experiences
+        with real impact.
+      </p>
+      <div
+        data-reveal
+        data-reveal-delay="0.6"
+        class="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5 lg:mt-11"
+      >
+        <a href="/#contact" class="btn btn-primary">
+          Start your project
+          <Icon name="arrow-right-solid" class="btn-arrow h-3.5 w-3.5" />
+        </a>
+        <a href="/#services" class="link-underline pb-1 font-medium text-bone-100">
+          Explore services
+        </a>
+      </div>
+    </div>
+  </div>
 </section>
+
+<script>
+  import { supportsWebGL } from "@/scripts/three/webgl";
+
+  const stage = document.querySelector<HTMLElement>("[data-fossil]");
+  if (stage && supportsWebGL()) {
+    import("@/scripts/three/fossil")
+      .then(({ mountFossil }) => mountFossil(stage))
+      .catch((error) => console.error("Fossil scene failed to load", error));
+  }
+</script>

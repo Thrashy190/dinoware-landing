@@ -1,0 +1,57 @@
+---
+import {
+  SYMBOL_PATH,
+  SYMBOL_VIEWBOX,
+  WORDMARK_DINO_PATH,
+  WORDMARK_VIEWBOX,
+  WORDMARK_WARE_PATH,
+} from "@/brand/marks";
+
+interface Props {
+  variant: "symbol" | "wordmark";
+  class?: string;
+  /** Decorative instances are hidden from assistive tech. */
+  decorative?: boolean;
+  title?: string;
+}
+
+const {
+  variant,
+  class: className,
+  decorative = false,
+  title = "Dinoware",
+} = Astro.props;
+const role = decorative ? undefined : "img";
+const label = decorative ? undefined : title;
+const hidden = decorative ? "true" : undefined;
+---
+
+{
+  variant === "symbol" ? (
+    <svg
+      viewBox={SYMBOL_VIEWBOX}
+      class={className}
+      fill="currentColor"
+      role={role}
+      aria-label={label}
+      aria-hidden={hidden}
+    >
+      <path fill-rule="evenodd" d={SYMBOL_PATH} />
+    </svg>
+  ) : (
+    <svg
+      viewBox={WORDMARK_VIEWBOX}
+      class={className}
+      role={role}
+      aria-label={label}
+      aria-hidden={hidden}
+    >
+      <path fill="currentColor" fill-rule="evenodd" d={WORDMARK_DINO_PATH} />
+      <path
+        fill="var(--color-teal-500)"
+        fill-rule="evenodd"
+        d={WORDMARK_WARE_PATH}
+      />
+    </svg>
+  )
+}

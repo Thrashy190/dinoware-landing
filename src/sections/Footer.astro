@@ -1,62 +1,83 @@
 ---
-import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
-import logo from "@/assets/dinoware-logo.svg";
+import Logo from "@/components/Logo.astro";
+import { navigation, site, socials } from "@/data/site";
 ---
 
-<footer class="bg-primary text-white py-12">
-  <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-10">
-    <!-- Logo y descripción -->
-    <div class="flex flex-col gap-4">
-      <Image src={logo} alt="Dinoware Logo" class="w-12" />
-      <h2 class="text-xl font-bold text-secondary">Dinoware</h2>
-      <p class="text-sm text-white/70">
-        Building the future with reliable and modern tech solutions.
-      </p>
+<footer class="site-footer relative overflow-hidden bg-ink-950 pt-20 lg:pt-28">
+  <div class="mx-auto grid max-w-7xl gap-12 px-5 md:grid-cols-12 md:px-8">
+    <div class="md:col-span-5">
+      <Logo variant="symbol" class="h-11 w-auto text-bone-100" decorative />
+      <p class="mt-6 max-w-xs leading-relaxed text-fog-300">{site.tagline}</p>
     </div>
 
-    <!-- Links rápidos -->
-    <div>
-      <h3 class="font-semibold mb-4">Company</h3>
-      <ul class="space-y-2 text-sm text-white/90">
-        <li><a href="/nosotros" class="hover:text-secondary">About Us</a></li>
-        <li><a href="/servicios" class="hover:text-secondary">Services</a></li>
-        <li><a href="/precios" class="hover:text-secondary">Projects</a></li>
-        <li><a href="/contacto" class="hover:text-secondary">Contact</a></li>
+    <nav aria-label="Footer" class="md:col-span-3 md:col-start-7">
+      <ul class="flex flex-col gap-3">
+        {
+          navigation.map((item) => (
+            <li>
+              <a href={item.href} class="link-underline pb-0.5 text-bone-100 transition-colors hover:text-teal-300">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
       </ul>
-    </div>
+    </nav>
 
-    <!-- Recursos -->
-    <div>
-      <h3 class="font-semibold mb-4">Resources</h3>
-      <ul class="space-y-2 text-sm text-white/90">
-        <li><a href="#" class="hover:text-secondary">Blog</a></li>
-        <li><a href="#" class="hover:text-secondary">Help Center</a></li>
-        <li><a href="#" class="hover:text-secondary">Terms of Service</a></li>
-        <li><a href="#" class="hover:text-secondary">Privacy Policy</a></li>
-      </ul>
-    </div>
-
-    <div>
-      <h3 class="font-semibold mb-4">Follow Us</h3>
-      <div class="flex gap-4">
-        <a href="#" class="hover:text-secondary">
-          <Icon name="facebook-brands" class="w-6 h-6" />
-        </a>
-        <a href="#" class="hover:text-secondary">
-          <Icon name="linkedin-brands" class="w-6 h-6" />
-        </a>
-        <a href="#" class="hover:text-secondary">
-          <Icon name="x-twitter-brands" class="w-6 h-6" />
-        </a>
-        <a href="#" class="hover:text-secondary">
-          <Icon name="instagram-brands" class="w-6 h-6" />
-        </a>
-      </div>
-    </div>
+    {
+      socials.length > 0 && (
+        <div class="md:col-span-3">
+          <ul class="flex gap-5">
+            {socials.map((social) => (
+              <li>
+                <a
+                  href={social.href}
+                  class="text-fog-300 transition-colors hover:text-teal-300"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <Icon name={social.icon} class="h-5 w-5" />
+                  <span class="sr-only">{social.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
   </div>
 
-  <div class="mt-12 text-center text-xs text-white/50">
-    © {new Date().getFullYear()} Dinoware. All rights reserved.
+  <div class="mx-auto mt-16 max-w-7xl px-5 md:px-8">
+    <p class="border-t border-ink-700 pt-6 text-sm text-fog-400">
+      © {new Date().getFullYear()} Dinoware. All rights reserved.
+    </p>
+  </div>
+
+  <div class="mx-auto mt-14 max-w-[1680px] px-5 pb-6 md:px-8" aria-hidden="true">
+    <Logo variant="wordmark" class="footer-wordmark h-auto w-full text-bone-100" decorative />
   </div>
 </footer>
+
+<script>
+  import { gsap } from "@/scripts/motion";
+
+  const footer = document.querySelector<HTMLElement>(".site-footer");
+  const wordmark = footer?.querySelector(".footer-wordmark");
+  if (footer && wordmark) {
+    const mm = gsap.matchMedia();
+    // The wordmark rises into place as the page ends: the brand signs off.
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(
+        wordmark,
+        { yPercent: 70, opacity: 0.2 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          ease: "none",
+          scrollTrigger: { trigger: footer, start: "top bottom", end: "bottom bottom", scrub: true },
+        },
+      );
+    });
+  }
+</script>

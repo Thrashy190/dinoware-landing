@@ -1,12 +1,336 @@
 @import "tailwindcss";
 
+/*
+ * Dinoware design tokens.
+ * Base colors come straight from the logo: ink #15272D (symbol + "DINO")
+ * and teal #02AD9E ("WARE"). Every other step is derived from those two.
+ */
 @theme {
-  --color-primary: oklch(19.81% 0.0379 173.28);
-  --color-secondary: oklch(73.52% 0.1823 138.23);
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-ink-950: #091316;
+  --color-ink-900: #0e1c21;
+  --color-ink-850: #12232a;
+  --color-ink-800: #15272d; /* logo ink */
+  --color-ink-700: #1e363e;
+  --color-ink-600: #2a4750;
+  --color-ink-500: #3e5e68;
+
+  --color-fog-400: #7e979e;
+  --color-fog-300: #a3b6bb;
+  --color-bone-100: #e3ecea;
+  --color-bone-50: #f2f7f6;
+
+  --color-teal-300: #5cdccb;
+  --color-teal-400: #22c4b2;
+  --color-teal-500: #02ad9e; /* logo teal */
+  --color-teal-700: #06746b;
+  --color-teal-900: #083b37;
+
+  /* Semantic: only used for form errors. */
+  --color-error-400: #f2917f;
+
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@layer utilities {
-  .tech-icon {
-    @apply w-18 h-18 rounded-md bg-white/10 p-1.5 border border-white/20 shadow-sm;
+/*
+ * Z-index scale (keep in sync when adding layers):
+ *   10  in-section overlays
+ *   40  mobile menu panel
+ *   50  site header
+ *   70  grain overlay (pointer-events: none)
+ */
+
+@layer base {
+  html {
+    background-color: var(--color-ink-950);
+    color: var(--color-bone-100);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  svg[data-icon] {
+    fill: currentColor;
+  }
+
+  ::selection {
+    background-color: var(--color-teal-500);
+    color: var(--color-ink-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-teal-400);
+    outline-offset: 3px;
+  }
+}
+
+/* Display type: the expanded cut of Archivo echoes the wide wordmark. */
+@utility font-display {
+  font-family: var(--font-sans);
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+}
+
+/*
+ * Chamfer: two opposite corners cut at 45deg, taken from the angular
+ * fractures of the symbol and the crossbar-less "A" of the wordmark.
+ */
+@utility chamfer {
+  --cut: 14px;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+}
+
+/*
+ * Fracture edge: a section's top border follows a broken line instead of
+ * a straight one, like the cracks that split the triceratops.
+ */
+@utility fracture-top {
+  --f: clamp(28px, 4.5vw, 72px);
+  margin-top: calc(var(--f) * -1);
+  padding-top: calc(var(--f) + 6rem);
+  clip-path: polygon(
+    0 var(--f),
+    31% calc(var(--f) * 0.35),
+    57% calc(var(--f) * 0.8),
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+@utility fracture-top-alt {
+  --f: clamp(28px, 4.5vw, 72px);
+  margin-top: calc(var(--f) * -1);
+  padding-top: calc(var(--f) + 6rem);
+  clip-path: polygon(
+    0 0,
+    44% calc(var(--f) * 0.75),
+    71% calc(var(--f) * 0.2),
+    100% var(--f),
+    100% 100%,
+    0 100%
+  );
+}
+
+@layer components {
+  /* Chamfered frame with a 1px border (clip-path would cut a normal border). */
+  .frame {
+    --cut: 18px;
+    --frame-color: var(--color-ink-600);
+    --frame-fill: var(--color-ink-900);
+    position: relative;
+    isolation: isolate;
+    background-color: var(--frame-color);
+    clip-path: polygon(
+      var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut)
+    );
+  }
+
+  .frame::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background-color: var(--frame-fill);
+    clip-path: polygon(
+      calc(var(--cut) - 0.4px) 0,
+      100% 0,
+      100% calc(100% - var(--cut) + 0.4px),
+      calc(100% - var(--cut) + 0.4px) 100%,
+      0 100%,
+      0 calc(var(--cut) - 0.4px)
+    );
+  }
+
+  /* Content inset 1px inside a .frame keeps the border visible on the cuts. */
+  .frame-inner {
+    clip-path: polygon(
+      calc(var(--cut) - 0.6px) 0,
+      100% 0,
+      100% calc(100% - var(--cut) + 0.6px),
+      calc(100% - var(--cut) + 0.6px) 100%,
+      0 100%,
+      0 calc(var(--cut) - 0.6px)
+    );
+  }
+
+  .btn {
+    --cut: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    height: 3.25rem;
+    padding-inline: 1.75rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    clip-path: polygon(
+      var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut)
+    );
+    transition:
+      background-color 0.25s var(--ease-out-expo),
+      color 0.25s var(--ease-out-expo),
+      transform 0.25s var(--ease-out-expo);
+  }
+
+  .btn:active {
+    transform: translateY(1px) scale(0.99);
+  }
+
+  .btn-primary {
+    background-color: var(--color-teal-500);
+    color: var(--color-ink-950);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-teal-400);
+  }
+
+  .btn-primary:disabled {
+    background-color: var(--color-ink-600);
+    color: var(--color-fog-300);
+    cursor: progress;
+  }
+
+  .btn .btn-arrow {
+    transition: transform 0.35s var(--ease-out-expo);
+  }
+
+  .btn:hover .btn-arrow {
+    transform: translateX(4px);
+  }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.4s var(--ease-out-expo);
+  }
+
+  .link-underline:hover,
+  .link-underline[aria-current="page"] {
+    background-size: 100% 1px;
+  }
+
+  /* Form fields stay square: the chamfer would clip the focus ring. */
+  .field-input {
+    width: 100%;
+    background-color: var(--color-ink-950);
+    border: 1px solid #52727c;
+    color: var(--color-bone-50);
+    padding: 0.85rem 1rem;
+    font-size: 1rem;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .field-input:hover {
+    border-color: var(--color-fog-400);
+  }
+
+  .field-input:focus {
+    outline: none;
+    border-color: var(--color-teal-400);
+    box-shadow: inset 0 0 0 1px var(--color-teal-400);
+  }
+
+  .field-input:user-invalid {
+    border-color: var(--color-error-400);
+  }
+
+  .field-error {
+    display: none;
+    color: var(--color-error-400);
+    font-size: 0.875rem;
+  }
+
+  .field-input:user-invalid + .field-error {
+    display: block;
+  }
+
+  /* Fixed film grain, kept off scrolling containers for paint cost. */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .duotone {
+    filter: url("#duotone-ink-teal");
+  }
+}
+
+/*
+ * Motion gates. `.js` is set inline in <head>; elements stay visible when
+ * scripts fail (a timeout removes `.js`) or the user prefers reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(28px);
+  }
+
+  .js [data-split] {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

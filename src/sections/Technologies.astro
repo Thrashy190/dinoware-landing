@@ -1,396 +1,217 @@
 ---
-import { Image } from "astro:assets";
-import stripes from "@/assets/stripes.svg";
-
-import logo from "@/assets/dinoware-logo.svg";
+import { techCategories } from "@/data/technologies";
 ---
 
 <section
-  class="w-full min-h-screen bg-primary flex items-center justify-center relative overflow-hidden px-4"
   id="tech-stack"
+  class="relative bg-ink-900 fracture-top-alt"
+  aria-labelledby="tech-title"
 >
-  <Image
-    src={stripes}
-    alt="Stripes superior rotado"
-    class="absolute top-0 left-0 w-[800px] rotate-180 pointer-events-none z-0 opacity-30"
-  />
-  <Image
-    src={stripes}
-    alt="Stripes superior rotado"
-    class="absolute bottom-0 right-0 w-[800px] pointer-events-none z-0 opacity-30 hidden md:flex"
-  />
+  <div class="tech-pin relative pb-16 lg:h-[100dvh] lg:overflow-hidden lg:pb-0">
+    <div
+      class="relative z-10 mx-auto max-w-7xl px-5 md:px-8 lg:flex lg:h-full lg:items-center"
+    >
+      <div class="lg:w-[42%] xl:w-[40%]">
+        <h2
+          id="tech-title"
+          data-split
+          class="font-display text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl"
+        >
+          Technologies we work with
+        </h2>
 
-  <!-- Layout Desktop -->
-  <div
-    class="hidden lg:grid lg:grid-cols-4 lg:items-center lg:justify-center lg:min-h-screen max-w-7xl mx-auto"
-  >
-    <!-- Orbitas (col-span-3) -->
-    <div class="relative col-span-3 flex items-center justify-center">
-      <!-- Centro: Logo -->
-      <div class="absolute z-10">
-        <Image src={logo} alt="Logo" class="w-80 h-80" />
-      </div>
+        <div
+          role="tablist"
+          aria-label="Technology categories"
+          class="mt-10 flex flex-wrap gap-2"
+          data-reveal
+        >
+          {
+            techCategories.map((category, index) => (
+              <button
+                type="button"
+                role="tab"
+                id={`tab-${category.id}`}
+                aria-selected={index === 0 ? "true" : "false"}
+                aria-controls={`panel-${category.id}`}
+                tabindex={index === 0 ? 0 : -1}
+                class="tech-tab chamfer h-11 px-5 text-[0.95rem] font-medium"
+                style="--cut: 8px;"
+              >
+                {category.label}
+              </button>
+            ))
+          }
+        </div>
 
-      <!-- Orbita 1 -->
-      <div
-        class="absolute w-[30rem] h-[30rem] border-2 border-secondary rounded-full animate-spin-slow"
-      >
-        <img
-          src="https://skillicons.dev/icons?i=js"
-          class="orbit-icon"
-          style="transform: translate(-50%, -17rem) rotate(0deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=typescript"
-          class="orbit-icon"
-          style="transform: translate(10rem, -11rem) rotate(55deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=python"
-          class="orbit-icon"
-          style="transform: translate(13rem, 0) rotate(90deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=elixir"
-          class="orbit-icon"
-          style="transform: translate(9rem, 9rem) rotate(135deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=java"
-          class="orbit-icon"
-          style="transform: translate(0, 13rem) rotate(180deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=rust"
-          class="orbit-icon"
-          style="transform: translate(-11rem, 10rem) rotate(225deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=go"
-          class="orbit-icon"
-          style="transform: translate(-16rem, 0) rotate(270deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=cs"
-          class="orbit-icon"
-          style="transform: translate(-12rem, -12rem) rotate(315deg)"
-        />
-      </div>
-
-      <!-- Orbita 2 -->
-      <div
-        class="absolute w-[40rem] h-[40rem] border-2 border-secondary rounded-full animate-spin-reverse-slower"
-      >
-        <img
-          src="https://skillicons.dev/icons?i=react"
-          class="orbit-icon"
-          style="transform: translate(-21.5rem, 0) rotate(0deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=nuxtjs"
-          class="orbit-icon"
-          style="transform: translate(-10rem, -20rem) rotate(335deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=nextjs"
-          class="orbit-icon"
-          style="transform: translate(-16.5rem, -15rem) rotate(315deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=astro"
-          class="orbit-icon"
-          style="transform: translate(-2rem, -22rem) rotate(0deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=tailwind"
-          class="orbit-icon"
-          style="transform: translate(14rem, -14rem) rotate(235deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=spring"
-          class="orbit-icon"
-          style="transform: translate(7rem, -20rem) rotate(30deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=nestjs"
-          class="orbit-icon"
-          style="transform: translate(18rem, 0) rotate(90deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=vue"
-          class="orbit-icon"
-          style="transform: translate(12rem, 13rem) rotate(140deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=tauri"
-          class="orbit-icon"
-          style="transform: translate(6.5rem, 16.5rem) rotate(250deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=vite"
-          class="orbit-icon"
-          style="transform: translate(0, 18rem) rotate(180deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=flutter"
-          class="orbit-icon"
-          style="transform: translate(-7.5rem, 17.5rem) rotate(200deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=django"
-          class="orbit-icon"
-          style="transform: translate(-14rem, 14rem) rotate(220deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=dotnet"
-          class="orbit-icon"
-          style="transform: translate(-21rem, -8rem) rotate(290deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=fastapi"
-          class="orbit-icon"
-          style="transform: translate(-19rem, 8rem) rotate(240deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=nodejs"
-          class="orbit-icon"
-          style="transform: translate(17rem, -7rem) rotate(70deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=express"
-          class="orbit-icon"
-          style="transform: translate(16rem, 7rem) rotate(120deg)"
-        />
-      </div>
-
-      <!-- Orbita 3 -->
-      <div
-        class="absolute w-[50rem] h-[50rem] border-2 border-secondary rounded-full animate-spin-slower"
-      >
-        <img
-          src="https://skillicons.dev/icons?i=aws"
-          class="orbit-icon"
-          style="transform: translate(-27rem, 0) rotate(270deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=cloudflare"
-          class="orbit-icon"
-          style="transform: translate(-25rem, -10.5rem) rotate(300deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=terraform"
-          class="orbit-icon"
-          style="transform: translate(-20rem, -18.5rem) rotate(310deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=gcp"
-          class="orbit-icon"
-          style="transform: translate(-12rem, -25rem) rotate(335deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=docker"
-          class="orbit-icon"
-          style="transform: translate(-2rem, -27rem) rotate(0deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=githubactions"
-          class="orbit-icon"
-          style="transform: translate(10rem, -24rem) rotate(30deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=kubernetes"
-          class="orbit-icon"
-          style="transform: translate(18rem, -17rem) rotate(55deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=jenkins"
-          class="orbit-icon"
-          style="transform: translate(22rem, -9rem) rotate(70deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=kafka"
-          class="orbit-icon"
-          style="transform: translate(23rem, 0) rotate(90deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=mongodb"
-          class="orbit-icon"
-          style="transform: translate(21rem, 9rem) rotate(120deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=postgres"
-          class="orbit-icon"
-          style="transform: translate(15rem, 17rem) rotate(140deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=redis"
-          class="orbit-icon"
-          style="transform: translate(8rem, 21rem) rotate(160deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=azure"
-          class="orbit-icon"
-          style="transform: translate(0, 23rem) rotate(180deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=tensorflow"
-          class="orbit-icon"
-          style="transform: translate(-9rem, 22rem) rotate(200deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=vercel"
-          class="orbit-icon"
-          style="transform: translate(-17rem, 18rem) rotate(220deg)"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=firebase"
-          class="orbit-icon"
-          style="transform: translate(-24rem, 10rem) rotate(245deg)"
-        />
+        <div class="mt-8 min-h-[13rem]" data-reveal>
+          {
+            techCategories.map((category, index) => (
+              <div
+                role="tabpanel"
+                id={`panel-${category.id}`}
+                aria-labelledby={`tab-${category.id}`}
+                class="tech-panel"
+                hidden={index !== 0}
+              >
+                <ul class="flex flex-wrap gap-x-6 gap-y-4 text-[1.0625rem]" role="list">
+                  {category.items.map((tech) => (
+                    <li class="tech-chip flex items-center gap-2.5 text-bone-100">
+                      <svg
+                        viewBox={`0 0 ${tech.size} ${tech.size}`}
+                        class="h-5 w-5 shrink-0 fill-current text-teal-400"
+                        aria-hidden="true"
+                        data-size={tech.size}
+                      >
+                        <path d={tech.path} />
+                      </svg>
+                      <span class="tech-name">{tech.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
       </div>
     </div>
 
-    <!-- Título (col-span-1) -->
-    <div class="flex flex-col items-center justify-center text-center">
-      <h2 class="text-white text-2xl lg:text-3xl font-normal mb-4">
-        We Don’t Just Build Software
-      </h2>
-      <h3 class="font-bold text-secondary text-2xl lg:text-4xl">
-        We Engineer Evolution
-      </h3>
-    </div>
-  </div>
-
-  <!-- Mobile Section -->
-  <h2
-    class="lg:hidden absolute top-20 text-white text-2xl font-normal lg:pb-20 z-10 flex justify-center items-center flex-col"
-  >
-    <span>We Don’t Just Build Software</span>
-    <span class="font-bold text-secondary"> We Engineer Evolution </span>
-  </h2>
-  <!-- Vista Mobile: lista por categorías -->
-  <div class="block lg:hidden text-white px-6 mt-50 space-y-10 pb-10">
-    <div class="bg-white/5 rounded-xl p-6 shadow-md border border-white/10">
-      <h3
-        class="text-xl font-bold text-secondary mb-4 border-b border-secondary/30 pb-2"
-      >
-        Languages
-      </h3>
-      <div class="flex justify-center flex-wrap gap-5">
-        <img src="https://skillicons.dev/icons?i=js" class="tech-icon" />
-        <img
-          src="https://skillicons.dev/icons?i=typescript"
-          class="tech-icon"
-        />
-        <img src="https://skillicons.dev/icons?i=python" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=elixir" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=java" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=rust" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=go" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=cs" class="tech-icon" />
-      </div>
-    </div>
-
-    <div class="bg-white/5 rounded-xl p-6 shadow-md border border-white/10">
-      <h3
-        class="text-xl font-bold text-secondary mb-4 border-b border-secondary/30 pb-2"
-      >
-        Frontend / Backend
-      </h3>
-      <div class="flex justify-center flex-wrap gap-5">
-        <img src="https://skillicons.dev/icons?i=react" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=nuxtjs" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=nextjs" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=astro" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=tailwind" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=spring" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=nestjs" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=vue" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=tauri" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=vite" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=flutter" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=django" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=dotnet" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=fastapi" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=nodejs" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=express" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=angular" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=bootstrap" class="tech-icon" />
-      </div>
-    </div>
-
-    <div class="bg-white/5 rounded-xl p-6 shadow-md border border-white/10">
-      <h3
-        class="text-xl font-bold text-secondary mb-4 border-b border-secondary/30 pb-2"
-      >
-        DevOps & Infra
-      </h3>
-      <div class="flex justify-center flex-wrap gap-5">
-        <img src="https://skillicons.dev/icons?i=aws" class="tech-icon" />
-        <img
-          src="https://skillicons.dev/icons?i=cloudflare"
-          class="tech-icon"
-        />
-        <img src="https://skillicons.dev/icons?i=terraform" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=gcp" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=docker" class="tech-icon" />
-        <img
-          src="https://skillicons.dev/icons?i=githubactions"
-          class="tech-icon"
-        />
-        <img
-          src="https://skillicons.dev/icons?i=kubernetes"
-          class="tech-icon"
-        />
-        <img src="https://skillicons.dev/icons?i=jenkins" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=kafka" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=mongodb" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=postgres" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=redis" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=azure" class="tech-icon" />
-        <img
-          src="https://skillicons.dev/icons?i=tensorflow"
-          class="tech-icon"
-        />
-        <img src="https://skillicons.dev/icons?i=vercel" class="tech-icon" />
-        <img src="https://skillicons.dev/icons?i=firebase" class="tech-icon" />
-      </div>
+    <div
+      class="atom-stage pointer-events-none relative mt-6 aspect-square w-full sm:mx-auto sm:max-w-[40rem] lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:aspect-auto lg:w-[62%] lg:max-w-none"
+      data-atom
+    >
+      <canvas class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
     </div>
   </div>
 </section>
 
 <style>
-  @keyframes spin-slow {
-    0% {
-      transform: rotate(0deg);
+  .tech-tab {
+    background-color: var(--color-ink-800);
+    color: var(--color-fog-300);
+    transition:
+      background-color 0.3s var(--ease-out-expo),
+      color 0.3s var(--ease-out-expo);
+  }
+
+  .tech-tab:hover {
+    color: var(--color-bone-50);
+    background-color: var(--color-ink-700);
+  }
+
+  .tech-tab[aria-selected="true"] {
+    background-color: var(--color-teal-500);
+    color: var(--color-ink-950);
+  }
+
+  /* On desktop the atom bleeds off the right edge; its left edge fades so
+     outer orbits passing behind the copy don't end in a hard line. */
+  @media (min-width: 1024px) {
+    .atom-stage {
+      mask-image: linear-gradient(to right, transparent, #000 16%);
     }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes spin-reverse-slower {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(-360deg);
-    }
-  }
-  .animate-spin-slow {
-    animation: spin-slow 30s linear infinite;
-  }
-  .animate-spin-reverse-slower {
-    animation: spin-reverse-slower 50s linear infinite;
-  }
-  .animate-spin-slower {
-    animation: spin-slow 70s linear infinite;
-  }
-  .orbit-icon {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 3.5rem;
-    height: 3.5rem;
-    transform-origin: center;
   }
 </style>
+
+<script>
+  import type { TechCategory } from "@/data/technologies";
+  import type { AtomController } from "@/scripts/three/atom";
+  import { supportsWebGL } from "@/scripts/three/webgl";
+  import { getLenis, gsap, reducedMotion, ScrollTrigger } from "@/scripts/motion";
+
+  const section = document.getElementById("tech-stack");
+  const pinEl = section?.querySelector<HTMLElement>(".tech-pin");
+  const stage = section?.querySelector<HTMLElement>("[data-atom]");
+  const tabs = Array.from(section?.querySelectorAll<HTMLButtonElement>("[role=tab]") ?? []);
+  const panels = Array.from(section?.querySelectorAll<HTMLElement>("[role=tabpanel]") ?? []);
+
+  let current = 0;
+  let atom: AtomController | null = null;
+  let pin: ScrollTrigger | null = null;
+
+  function select(index: number, { animate = true } = {}) {
+    if (index === current && animate) return;
+    current = index;
+    tabs.forEach((tab, i) => {
+      tab.setAttribute("aria-selected", String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+    });
+    panels.forEach((panel, i) => (panel.hidden = i !== index));
+    atom?.setActive(index);
+
+    if (animate && !reducedMotion.matches) {
+      gsap.fromTo(
+        panels[index].querySelectorAll(".tech-chip"),
+        { autoAlpha: 0, y: 10 },
+        { autoAlpha: 1, y: 0, duration: 0.6, ease: "expo.out", stagger: 0.025 },
+      );
+    }
+  }
+
+  /** While pinned, a tab click scrolls to that category's slice of the pin. */
+  function goTo(index: number) {
+    if (!pin) return select(index);
+    const slice = (pin.end - pin.start) / tabs.length;
+    const target = pin.start + slice * (index + 0.5);
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(target, { duration: 1 });
+    else window.scrollTo({ top: target });
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => goTo(index));
+    tab.addEventListener("keydown", (event) => {
+      const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      event.preventDefault();
+      const next = (index + step + tabs.length) % tabs.length;
+      tabs[next].focus();
+      goTo(next);
+    });
+  });
+
+  // Desktop: pin the section and let scroll walk through the three orbits.
+  if (pinEl) {
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      pin = ScrollTrigger.create({
+        trigger: pinEl,
+        start: "top top",
+        end: () => `+=${window.innerHeight * 1.8}`,
+        pin: true,
+        onUpdate: (self) => {
+          select(Math.min(tabs.length - 1, Math.floor(self.progress * tabs.length)));
+        },
+      });
+      return () => {
+        pin = null;
+      };
+    });
+  }
+
+  // The atom (and Three.js) only loads when the section gets close.
+  if (stage && supportsWebGL()) {
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        const categories: TechCategory[] = panels.map((panel, i) => ({
+          id: panel.id,
+          label: tabs[i].textContent?.trim() ?? "",
+          items: Array.from(panel.querySelectorAll(".tech-chip")).map((chip) => ({
+            name: chip.querySelector(".tech-name")?.textContent ?? "",
+            path: chip.querySelector("path")?.getAttribute("d") ?? "",
+            size: Number(chip.querySelector("svg")?.dataset.size ?? 24),
+          })),
+        }));
+        import("@/scripts/three/atom")
+          .then(({ mountAtom }) => {
+            atom = mountAtom(stage, categories);
+            atom?.setActive(current);
+          })
+          .catch((error) => console.error("Atom scene failed to load", error));
+      },
+      { rootMargin: "800px 0px" },
+    ).observe(stage);
+  }
+</script>

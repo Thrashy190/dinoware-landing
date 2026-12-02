@@ -1,72 +1,124 @@
-<section id="contact" class="relative py-20 bg-white" id="contact">
-  <div class="max-w-3xl mx-auto px-6 text-center">
-    <h2 class="text-4xl font-bold text-primary mb-4">Contact Us</h2>
-    <p class="text-gray-600 mb-10">
-      Have a question, idea, or project in mind? We’d love to hear from you.
-    </p>
+---
+import { site } from "@/data/site";
+
+const fields = [
+  {
+    id: "name",
+    label: "Name",
+    type: "text",
+    autocomplete: "name",
+    error: "Please tell us your name.",
+  },
+  {
+    id: "email",
+    label: "Email",
+    type: "email",
+    autocomplete: "email",
+    error: "Please enter a valid email address.",
+  },
+  {
+    id: "phone",
+    label: "Phone number",
+    type: "tel",
+    autocomplete: "tel",
+    inputmode: "tel",
+    maxlength: 10,
+    error: "Please enter your phone number.",
+  },
+] as const;
+---
+
+<section
+  id="contact"
+  class="relative bg-ink-900 pb-24 fracture-top lg:pb-36"
+  aria-labelledby="contact-title"
+>
+  <div class="mx-auto grid max-w-7xl gap-12 px-5 md:px-8 lg:grid-cols-12 lg:gap-8">
+    <div class="lg:col-span-5">
+      <h2
+        id="contact-title"
+        data-split
+        class="font-display text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl lg:text-[3.6rem]"
+      >
+        From past to future, today.
+      </h2>
+      <p data-reveal class="mt-6 text-xl font-medium text-bone-100">
+        Don’t follow change. Lead it.
+      </p>
+      <p data-reveal class="mt-3 max-w-md text-lg leading-relaxed text-fog-300">
+        Have a question, idea, or project in mind? We’d love to hear from you.
+      </p>
+    </div>
 
     <form
-      class="grid grid-cols-1 gap-6 text-left"
-      action="https://formsubmit.co/39feb51282cbd3f3f494ce1fc466ba98"
+      class="contact-form frame grid gap-6 p-6 sm:grid-cols-2 sm:p-10 lg:col-span-7"
+      style="--cut: 26px; --frame-fill: var(--color-ink-850);"
+      action={site.formAction}
       method="POST"
+      data-reveal
     >
-      <div>
-        <label for="name" class="block mb-1 font-medium text-gray-700">
-          Name
-        </label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-secondary"
-          required
-        />
-      </div>
+      {
+        fields.map((field) => (
+          <div class:list={["flex flex-col gap-2", field.id === "phone" && "sm:col-span-2"]}>
+            <label for={field.id} class="text-sm font-medium text-bone-100">
+              {field.label}
+            </label>
+            <input
+              id={field.id}
+              name={field.id}
+              type={field.type}
+              autocomplete={field.autocomplete}
+              inputmode={"inputmode" in field ? field.inputmode : undefined}
+              maxlength={"maxlength" in field ? field.maxlength : undefined}
+              aria-describedby={`${field.id}-error`}
+              class="field-input"
+              required
+            />
+            <p id={`${field.id}-error`} class="field-error">
+              {field.error}
+            </p>
+          </div>
+        ))
+      }
 
-      <div>
-        <label for="email" class="block mb-1 font-medium text-gray-700">
-          Email
-        </label>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-secondary"
-          required
-        />
-      </div>
-      <div>
-        <label for="email" class="block mb-1 font-medium text-gray-700">
-          Phone number
-        </label>
-        <input
-          type="tel"
-          id="phone"
-          name="phone"
-          maxlength="10"
-          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-secondary"
-          required
-        />
-      </div>
-
-      <div>
-        <label for="message" class="block mb-1 font-medium text-gray-700">
-          Message
-        </label>
+      <div class="flex flex-col gap-2 sm:col-span-2">
+        <label for="message" class="text-sm font-medium text-bone-100">Message</label>
         <textarea
           id="message"
           name="message"
           rows="5"
-          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-secondary"
+          aria-describedby="message-error"
+          class="field-input resize-y"
           required></textarea>
+        <p id="message-error" class="field-error">Please write a short message.</p>
       </div>
 
-      <button
-        type="submit"
-        class="bg-primary text-white font-semibold py-3 px-6 rounded-full hover:bg-secondary transition"
-      >
-        Send Message
-      </button>
+      <div class="sm:col-span-2">
+        <button type="submit" class="btn btn-primary w-full sm:w-auto">
+          <span class="submit-label">Send message</span>
+        </button>
+      </div>
     </form>
   </div>
 </section>
+
+<script>
+  // The form posts to FormSubmit and navigates away; show progress meanwhile.
+  document.querySelectorAll<HTMLFormElement>(".contact-form").forEach((form) => {
+    form.addEventListener("submit", () => {
+      const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+      const label = form.querySelector(".submit-label");
+      if (!button || !label) return;
+      button.disabled = true;
+      label.textContent = "Sending…";
+    });
+
+    // Coming back from the FormSubmit page restores the page from bfcache.
+    window.addEventListener("pageshow", () => {
+      const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+      const label = form.querySelector(".submit-label");
+      if (button) button.disabled = false;
+      if (label) label.textContent = "Send message";
+    });
+  });
+</script>

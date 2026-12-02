@@ -1,22 +1,16 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Hero from "../sections/Hero.astro";
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/sections/Hero.astro";
 import Services from "@/sections/Services.astro";
+import Manifesto from "@/sections/Manifesto.astro";
 import Technologies from "@/sections/Technologies.astro";
-import Cta from "@/sections/Cta.astro";
-import CtaTwo from "@/sections/CtaTwo.astro";
 import Faq from "@/sections/Faq.astro";
-import "../styles/global.css";
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
 <Layout>
   <Hero />
   <Services />
-  <CtaTwo />
+  <Manifesto />
   <Technologies />
-  <Cta />
   <Faq />
 </Layout>

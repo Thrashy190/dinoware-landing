@@ -1,93 +1,247 @@
 ---
-import stripes from "@/assets/stripes.svg";
 import { Image } from "astro:assets";
-import ServiceCard from "../components/ServiceCard.astro";
+import { services } from "@/data/services";
 
-const services = [
-  {
-    name: "Custom Software",
-    description:
-      "We craft tailored software solutions across web, desktop, and enterprise platforms — designed to fit your unique business needs.",
-    imageUrl: "/images/web.webp",
-    icon: "computer-solid",
+type CellKind = "feature" | "tile" | "wide" | "panorama";
+
+/**
+ * Bento placement. Areas map to the grid-template-areas below; widths stay
+ * within each source photo's resolution.
+ */
+const cells: Record<
+  string,
+  { kind: CellKind; widths: number[]; sizes: string; position?: string }
+> = {
+  "custom-software": {
+    kind: "feature",
+    widths: [640, 1024],
+    sizes: "(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw",
   },
-  {
-    name: "Movil Apps",
-    description:
-      "We create seamless mobile experiences for Android and iOS — optimized for performance, usability, and growth.",
-    imageUrl: "/images/movil.webp",
-    icon: "mobile-screen-solid",
+  "mobile-apps": {
+    kind: "tile",
+    position: "30% 50%",
+    widths: [400, 640, 960],
+    sizes: "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw",
   },
-  {
-    name: "Cloud Services",
-    description:
-      "Leverage secure, scalable cloud infrastructure to deploy, manage, and optimize your digital ecosystem with confidence.",
-    imageUrl: "/images/server.webp",
-    icon: "cloud-solid",
+  "cloud-services": {
+    kind: "tile",
+    widths: [400, 640, 960],
+    sizes: "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw",
   },
-  {
-    name: "Data Analitycs",
-    description:
-      "Unlock insights from your data using modern analytics tools — track performance, predict trends, and make smarter decisions.",
-    imageUrl: "/images/analitycs.webp",
-    icon: "chart-simple-solid",
+  "data-analytics": {
+    kind: "wide",
+    widths: [640, 1024],
+    sizes: "(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw",
   },
-  {
-    name: "IoT",
-    description:
-      "Connect and automate smart devices with end-to-end IoT solutions — enabling real-time monitoring, control, and data collection.",
-    imageUrl: "/images/iot.webp",
-    icon: "microchip-solid",
+  iot: {
+    kind: "tile",
+    widths: [400, 640, 1024],
+    sizes: "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw",
   },
-  {
-    name: "Artificial Intelligence",
-    description:
-      "Enhance your systems with AI-powered automation, predictive capabilities, and intelligent user experiences.",
-    imageUrl: "/images/ai.webp",
-    icon: "brain-solid",
+  "artificial-intelligence": {
+    kind: "panorama",
+    widths: [800, 1200, 1600, 2048],
+    sizes: "(min-width: 1280px) 940px, (min-width: 1024px) 75vw, (min-width: 768px) 50vw, 100vw",
   },
-];
+};
+
+const titleSize: Record<CellKind, string> = {
+  feature: "text-3xl lg:text-[2.6rem]",
+  tile: "text-xl lg:text-[1.35rem]",
+  wide: "text-2xl lg:text-[1.75rem]",
+  panorama: "text-2xl lg:text-[1.75rem]",
+};
+
+const bodySize: Record<CellKind, string> = {
+  feature: "text-lg max-w-md",
+  tile: "text-[0.95rem]",
+  wide: "text-base max-w-sm",
+  panorama: "text-base max-w-md",
+};
 ---
 
 <section
-  class="relative min-h-[1200px] bg-white pt-20 flex flex-col items-center"
   id="services"
+  class="relative bg-ink-900 pb-24 fracture-top lg:pb-36"
+  aria-labelledby="services-title"
 >
-  <Image
-    src={stripes}
-    alt="Stripes superior rotado"
-    class="absolute bottom-0 left-0 w-[800px] rotate-90 pointer-events-none z-0 hidden md:flex opacity-70"
-  />
-  <Image
-    src={stripes}
-    alt="Stripes superior rotado"
-    class="absolute top-0 right-0 w-[800px] rotate-270 pointer-events-none z-0 opacity-70"
-  />
-  <h2 class="text-primary text-2xl lg:text-4xl font-bold pb-20 z-10">
-    Where Ideas Become Reality
-  </h2>
-
-  <div
-    class="mx-auto grid gap-5 space-y-10 md:space-y-0 sm:gap-5 md:grid-cols-2 lg:grid-cols-3"
-  >
-    {
-      services.map((service) => (
-        <ServiceCard
-          name={service.name}
-          description={service.description}
-          imageUrl={service.imageUrl}
-          icon={service.icon}
-        />
-      ))
-    }
-  </div>
-
-  <!-- <div class="mt-16 mb-16 flex justify-center z-10">
-    <a
-      href="#services-list"
-      class="bg-primary hover:brightness-150 text-white text-lg font-semibold py-3 px-6 rounded-full transition-all duration-300"
+  <div class="mx-auto max-w-7xl px-5 md:px-8">
+    <h2
+      id="services-title"
+      data-split
+      class="font-display max-w-4xl text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl lg:text-6xl"
     >
-      View All Services
-    </a>
-  </div> -->
+      Where ideas become reality
+    </h2>
+
+    <ul class="services-grid mt-12 lg:mt-16" role="list" data-treatment="natural">
+      {
+        services.map((service) => {
+          const cell = cells[service.id];
+          return (
+            <li
+              class="service-cell frame group"
+              data-kind={cell.kind}
+              data-reveal
+              style={`grid-area: ${service.id}; --cut: ${cell.kind === "feature" ? 28 : 18}px;`}
+            >
+              <div class="cell-media frame-inner absolute inset-[1px] overflow-hidden" aria-hidden="true">
+                <Image
+                  src={service.image}
+                  alt=""
+                  widths={cell.widths}
+                  sizes={cell.sizes}
+                  class="cell-img h-full w-full object-cover"
+                  style={cell.position ? `object-position: ${cell.position};` : undefined}
+                />
+              </div>
+              <div class="cell-scrim frame-inner absolute inset-[1px]" aria-hidden="true" />
+              <div class="relative flex h-full flex-col justify-end p-6 lg:p-7">
+                <h3 class:list={["font-display font-semibold leading-tight text-bone-50", titleSize[cell.kind]]}>
+                  {service.name}
+                </h3>
+                <p class:list={["mt-3 leading-relaxed text-bone-100/85", bodySize[cell.kind]]}>
+                  {service.description}
+                </p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
 </section>
+
+<style>
+  .services-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "custom-software"
+      "mobile-apps"
+      "cloud-services"
+      "data-analytics"
+      "iot"
+      "artificial-intelligence";
+  }
+
+  .service-cell {
+    --frame-color: var(--color-ink-700);
+    min-height: 22rem;
+    transition: background-color 0.5s var(--ease-out-expo);
+  }
+
+  .service-cell[data-kind="feature"] {
+    min-height: 30rem;
+  }
+
+  @media (min-width: 768px) {
+    .services-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        "custom-software custom-software"
+        "mobile-apps cloud-services"
+        "data-analytics data-analytics"
+        "iot artificial-intelligence";
+    }
+  }
+
+  /* Desktop: asymmetric bento, the whole catalog in about one viewport. */
+  @media (min-width: 1024px) {
+    .services-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(19rem, auto));
+      grid-template-areas:
+        "custom-software custom-software mobile-apps cloud-services"
+        "custom-software custom-software data-analytics data-analytics"
+        "iot artificial-intelligence artificial-intelligence artificial-intelligence";
+    }
+
+    .service-cell,
+    .service-cell[data-kind="feature"] {
+      min-height: 0;
+    }
+  }
+
+  .cell-img {
+    transform: scale(1.02);
+    transition:
+      transform 1.4s var(--ease-out-expo),
+      filter 0.7s var(--ease-out-expo);
+  }
+
+  /* Natural color, graded down so every photo sits in the same dark key. */
+  [data-treatment="natural"] .cell-img {
+    filter: saturate(0.85) brightness(0.88) contrast(1.05);
+  }
+
+  [data-treatment="duotone"] .cell-img {
+    filter: url("#duotone-ink-teal");
+  }
+
+  .cell-scrim {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--color-ink-950) 95%, transparent) 0%,
+      color-mix(in oklab, var(--color-ink-950) 80%, transparent) 45%,
+      transparent 85%
+    );
+  }
+
+  .service-cell[data-kind="wide"] .cell-scrim,
+  .service-cell[data-kind="panorama"] .cell-scrim {
+    background: linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-ink-950) 95%, transparent) 0%,
+      color-mix(in oklab, var(--color-ink-950) 82%, transparent) 50%,
+      transparent 88%
+    );
+  }
+
+  @media (max-width: 767px) {
+    .service-cell[data-kind="wide"] .cell-scrim,
+    .service-cell[data-kind="panorama"] .cell-scrim {
+      background: linear-gradient(
+        to top,
+        color-mix(in oklab, var(--color-ink-950) 95%, transparent) 0%,
+        color-mix(in oklab, var(--color-ink-950) 80%, transparent) 45%,
+        transparent 85%
+      );
+    }
+  }
+
+  @media (hover: hover) {
+    .service-cell:hover {
+      --frame-color: var(--color-teal-500);
+    }
+
+    .service-cell:hover .cell-img {
+      transform: scale(1.07);
+    }
+
+    [data-treatment="natural"] .service-cell:hover .cell-img {
+      filter: saturate(1) brightness(0.92) contrast(1.05);
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from "@/scripts/motion";
+
+  const grid = document.querySelector<HTMLElement>(".services-grid");
+  if (grid) {
+    const mm = gsap.matchMedia();
+    // The cells arrive like pieces being set in place; the photo settles
+    // inside its frame a beat later. Cell fade-up comes from [data-reveal].
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(grid.querySelectorAll(".cell-media"), {
+        scale: 1.22,
+        duration: 1.8,
+        ease: "expo.out",
+        stagger: 0.09,
+        scrollTrigger: { trigger: grid, start: "top 85%", once: true },
+      });
+    });
+  }
+</script>
