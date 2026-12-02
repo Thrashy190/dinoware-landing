@@ -45,6 +45,7 @@
  *   50  site header (and its services panel)
  *   70  grain overlay (pointer-events: none)
  *  100  intro screen
+ *  110  custom cursor (pointer-events: none)
  */
 
 /* Registered so the header's corner cut can animate as it floats. */
@@ -324,6 +325,24 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
+}
+
+/*
+ * Custom cursor (src/components/Cursor.astro): the native pointer hides
+ * only while it runs, and form fields keep their text caret.
+ */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+html.has-cursor :is(input:not([type="checkbox"], [type="radio"]), textarea, select, [contenteditable]) {
+  cursor: auto !important;
+}
+
+/* Magnetic buttons are moved by GSAP; a CSS transform transition would lag it. */
+html.has-cursor .btn {
+  transition-property: background-color, color;
 }
 
 /*

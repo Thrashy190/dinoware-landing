@@ -1,58 +1,47 @@
+import type { ImageMetadata } from "astro";
 import type { Localized } from "@/i18n/config";
+import diegoPhoto from "@/assets/team/diego.jpg";
 
 /**
- * DUMMY CONTENT. Four placeholder people to show the layout; replace names,
- * roles and bios with the real team. A LinkedIn link only renders once it
- * has an href, and there are no photos: each person gets a monogram tile.
+ * The team. Photos, bios and LinkedIn links are optional: a member without
+ * a photo gets a monogram tile, and the card only links out (and shows the
+ * LinkedIn button) once `linkedin` has a URL.
  */
 export interface TeamMember {
-  dummy: true;
   name: string;
   role: Localized;
-  bio: Localized;
-  linkedin: string;
+  bio?: Localized;
+  photo?: ImageMetadata;
+  /** Focus point for the photo crop, as CSS object-position. */
+  photoPosition?: string;
+  linkedin?: string;
 }
+
+const softwareEngineer: Localized = { es: "Ingeniero de software", en: "Software Engineer" };
 
 export const team: TeamMember[] = [
   {
-    dummy: true,
-    name: "Ana Torres",
-    role: { es: "Dirección de proyectos", en: "Project lead" },
-    bio: {
-      es: "Traduce objetivos de negocio en un roadmap claro y cuida que cada entrega llegue a tiempo.",
-      en: "Turns business goals into a clear roadmap and keeps every release on schedule.",
-    },
-    linkedin: "",
+    name: "Magdiel",
+    role: softwareEngineer,
   },
   {
-    dummy: true,
-    name: "Luis Méndez",
-    role: { es: "Arquitectura de software", en: "Software architect" },
+    name: "Diego",
+    role: { es: "Cloud Engineer", en: "Cloud Engineer" },
     bio: {
-      es: "Diseña sistemas que aguantan el crecimiento y revisa que el código se pueda mantener.",
-      en: "Designs systems that hold up as they grow and keeps the code maintainable.",
+      es: "Construye plataformas internas, sistemas distribuidos e infraestructura en la nube a escala, sobre todo con AWS, Terraform, Python y Go.",
+      en: "Builds internal developer platforms, distributed systems and cloud infrastructure at scale, mostly with AWS, Terraform, Python and Go.",
     },
-    linkedin: "",
+    photo: diegoPhoto,
+    photoPosition: "50% 30%",
+    linkedin: "https://www.linkedin.com/in/diegoalopezm/",
   },
   {
-    dummy: true,
-    name: "Sofía Ramírez",
-    role: { es: "Diseño de producto", en: "Product designer" },
-    bio: {
-      es: "Convierte procesos complicados en interfaces que la gente entiende a la primera.",
-      en: "Turns complicated processes into interfaces people understand the first time.",
-    },
-    linkedin: "",
+    name: "Jorge",
+    role: softwareEngineer,
   },
   {
-    dummy: true,
-    name: "Carlos Vega",
-    role: { es: "Nube y DevOps", en: "Cloud & DevOps" },
-    bio: {
-      es: "Automatiza despliegues y mantiene la infraestructura estable, segura y a buen costo.",
-      en: "Automates deployments and keeps infrastructure stable, secure and cost-effective.",
-    },
-    linkedin: "",
+    name: "Kevin",
+    role: softwareEngineer,
   },
 ];
 

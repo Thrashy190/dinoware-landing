@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import { initials, team } from "@/data/team";
 import { getLocale } from "@/i18n/config";
@@ -9,18 +10,20 @@ interface Props {
   tone?: "home" | "about";
 }
 
-const { tone = "home" } = Astro.props;
+const { tone = "about" } = Astro.props;
 const locale = getLocale(Astro);
 const copy = {
   es: {
     title: "Quiénes lo construyen",
-    intro: "Un equipo pequeño que se queda con tu proyecto de principio a fin. Hablas con quien lo construye.",
-    linkedin: "en LinkedIn",
+    intro: "Un equipo de ingenieros que se queda con tu proyecto de principio a fin. Hablas con quien lo construye.",
+    profile: "Ver perfil",
+    opens: "perfil de LinkedIn, se abre en otra pestaña",
   },
   en: {
     title: "The people behind it",
-    intro: "A small team that stays with your project from start to finish. You talk to the people who build it.",
-    linkedin: "on LinkedIn",
+    intro: "A team of engineers that stays with your project from start to finish. You talk to the people who build it.",
+    profile: "View profile",
+    opens: "LinkedIn profile, opens in a new tab",
   },
 }[locale];
 
@@ -33,7 +36,6 @@ const angles = [
 ];
 ---
 
-<!-- People come from src/data/team.ts, which is placeholder content for now. -->
 <section
   id={anchors.team[locale]}
   class:list={["relative", tone === "home" ? "bg-ink-950 py-28 lg:py-40" : "bg-ink-900 pb-28 lg:pb-40"]}
@@ -55,31 +57,53 @@ const angles = [
       {
         team.map((person, index) => {
           const [a, b] = angles[index % angles.length];
+          // With a LinkedIn URL the whole card is the link to the profile.
+          const Card = person.linkedin ? "a" : "div";
+          const linkProps = person.linkedin
+            ? {
+                href: person.linkedin,
+                target: "_blank",
+                rel: "noopener noreferrer",
+                "data-cursor": "linkedin",
+                "data-cursor-label": copy.profile,
+              }
+            : {};
           return (
-            <li class="frame team-card flex flex-col p-5" style="--cut: 20px;" data-reveal>
-              <div
-                class="monogram frame-inner relative grid aspect-[4/3] place-items-center overflow-hidden"
-                style={`--cut: 14px; --a: ${a}deg; --b: ${b}deg;`}
-                aria-hidden="true"
-              >
-                <span class="font-display text-5xl font-semibold text-teal-300">{initials(person.name)}</span>
-              </div>
-              <h3 class="mt-6 text-xl font-semibold text-bone-50">{person.name}</h3>
-              <p class="mt-1 font-mono text-xs uppercase tracking-[0.08em] text-teal-300">{person.role[locale]}</p>
-              <p class="mt-4 flex-1 leading-relaxed text-fog-300">{person.bio[locale]}</p>
-              {person.linkedin && (
-                <a
-                  href={person.linkedin}
-                  class="mt-5 inline-flex items-center gap-2 text-sm text-fog-300 transition-colors hover:text-teal-300"
-                  rel="noopener noreferrer"
-                  target="_blank"
+            <li class="flex" data-reveal>
+              <Card class="frame team-card flex w-full flex-col p-5" style="--cut: 20px;" {...linkProps}>
+                <div
+                  class="team-media frame-inner relative grid aspect-[4/5] place-items-center overflow-hidden"
+                  style={`--cut: 14px; --a: ${a}deg; --b: ${b}deg;`}
                 >
-                  <Icon name="linkedin-brands" class="h-4 w-4" />
-                  <span>
-                    {person.name} <span class="sr-only">{copy.linkedin}</span>
-                  </span>
-                </a>
-              )}
+                  {person.photo ? (
+                    <Image
+                      src={person.photo}
+                      alt=""
+                      widths={[320, 480, 640]}
+                      sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw"
+                      class="team-photo absolute inset-0 h-full w-full object-cover"
+                      style={person.photoPosition ? `object-position: ${person.photoPosition};` : undefined}
+                    />
+                  ) : (
+                    <span class="font-display text-6xl font-semibold text-teal-300" aria-hidden="true">
+                      {initials(person.name)}
+                    </span>
+                  )}
+                </div>
+                <h3 class="mt-6 text-xl font-semibold text-bone-50">{person.name}</h3>
+                <p class="mt-1 font-mono text-xs uppercase tracking-[0.08em] text-teal-300">{person.role[locale]}</p>
+                {person.bio && <p class="mt-4 leading-relaxed text-fog-300">{person.bio[locale]}</p>}
+                {person.linkedin && (
+                  <div class="mt-auto pt-6">
+                    <span class="team-linkedin chamfer inline-flex h-10 items-center gap-2 px-4 text-sm font-medium" style="--cut: 7px;">
+                      <Icon name="linkedin-brands" class="h-4 w-4" />
+                      LinkedIn
+                      <span aria-hidden="true">↗</span>
+                      <span class="sr-only">, {copy.opens}</span>
+                    </span>
+                  </div>
+                )}
+              </Card>
             </li>
           );
         })
@@ -94,17 +118,60 @@ const angles = [
     --frame-fill: var(--color-ink-900);
   }
 
+  .team-linkedin {
+    background-color: var(--color-ink-800);
+    color: var(--color-bone-100);
+    transition:
+      background-color 0.3s var(--ease-out-expo),
+      color 0.3s var(--ease-out-expo);
+  }
+
   /* Two hairline cracks across a dark tile, different for each person. */
-  .monogram {
+  .team-media {
     background:
       linear-gradient(var(--a), transparent calc(50% - 0.5px), var(--color-ink-600) 50%, transparent calc(50% + 0.5px)),
       linear-gradient(var(--b), transparent calc(42% - 0.5px), var(--color-ink-700) 42%, transparent calc(42% + 0.5px)),
       radial-gradient(120% 90% at 70% 20%, var(--color-ink-800), var(--color-ink-950));
   }
 
+  /* Photos share one key: monochrome with an ink-teal cast, so any
+     background sits with the brand palette. */
+  .team-photo {
+    filter: grayscale(1) contrast(1.1) brightness(1.06);
+    transform: scale(1.02);
+    transition:
+      transform 1.2s var(--ease-out-expo),
+      filter 0.6s var(--ease-out-expo);
+  }
+
+  .team-media:has(.team-photo)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, color-mix(in oklab, var(--color-ink-950) 55%, transparent), transparent 45%),
+      color-mix(in oklab, var(--color-teal-700) 20%, transparent);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
   @media (hover: hover) {
-    .team-card:hover {
+    a.team-card:hover {
       --frame-color: var(--color-teal-500);
     }
+
+    a.team-card:hover .team-photo {
+      transform: scale(1.06);
+    }
+
+    a.team-card:hover .team-linkedin {
+      background-color: var(--color-teal-500);
+      color: var(--color-ink-950);
+    }
+  }
+
+  a.team-card:focus-visible {
+    outline: none;
+    --frame-color: var(--color-teal-400);
   }
 </style>

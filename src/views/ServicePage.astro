@@ -203,7 +203,12 @@ const copy = {
           {
             others.map((other) => (
               <li class="border-t border-ink-700">
-                <a href={servicePath(other.slug, locale)} class="other-link group flex items-center justify-between gap-4 py-5">
+                <a
+                  href={servicePath(other.slug, locale)}
+                  class="other-link group flex items-center justify-between gap-4 py-5"
+                  data-cursor="view"
+                  data-cursor-label={locale === "es" ? "Ver" : "View"}
+                >
                   <span>
                     <span class="block text-lg font-semibold text-bone-50 transition-colors group-hover:text-teal-300">{other.name[locale]}</span>
                     <span class="mt-1 block text-sm text-fog-400">{other.short[locale]}</span>

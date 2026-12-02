@@ -4,6 +4,7 @@ import "lenis/dist/lenis.css";
 import "@/styles/global.css";
 
 import Header from "@/components/Header.astro";
+import Cursor from "@/components/Cursor.astro";
 import Loader from "@/components/Loader.astro";
 import Contact from "@/sections/Contact.astro";
 import Footer from "@/sections/Footer.astro";
@@ -96,10 +97,13 @@ const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href 
     <Footer />
 
     <div class="grain" aria-hidden="true"></div>
+    <Cursor />
 
     <script>
+      import { initCursor } from "@/scripts/cursor";
       import { initMotion } from "@/scripts/motion";
       initMotion();
+      initCursor();
     </script>
   </body>
 </html>

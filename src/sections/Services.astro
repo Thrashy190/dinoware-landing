@@ -11,11 +11,13 @@ const copy = {
     title: "Lo que construimos",
     intro: "Seis servicios, de la interfaz que usa tu cliente a la infraestructura que la sostiene. Toma uno o todo el stack.",
     more: "Ver servicio",
+    cursor: "Ver",
   },
   en: {
     title: "What we build",
     intro: "Six services, from the interface your customers touch to the infrastructure underneath. Take one, or the whole stack.",
     more: "See service",
+    cursor: "View",
   },
 }[locale];
 
@@ -102,6 +104,8 @@ const bodySize: Record<CellKind, string> = {
             <li
               class="service-cell frame group"
               data-kind={cell.kind}
+              data-cursor="view"
+              data-cursor-label={copy.cursor}
               data-reveal
               style={`grid-area: ${service.id}; --cut: ${cell.kind === "feature" ? 28 : 18}px;`}
             >

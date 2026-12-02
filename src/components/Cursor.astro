@@ -1,0 +1,293 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<!--
+  Custom cursor, desktop only (fine pointer with hover) and never with
+  reduced motion; see src/scripts/cursor.ts. A chamfered frame trails the
+  pointer and changes with what is underneath:
+    default   small frame and dot
+    link      wider frame over links and buttons (buttons also pull it in)
+    view      solid tile with a label, over cards that open a page
+    linkedin  solid tile with the LinkedIn mark, over team profiles
+    scan      reticle with live coordinates, over the 3D fossil
+    toggle    plus / minus, over questions that open and close
+    text      hidden, so the native caret shows in form fields
+-->
+<div id="cursor" class="cursor" data-state="hidden" aria-hidden="true">
+  <div class="cursor-ring">
+    <div class="cursor-shape">
+      <svg class="cursor-frame" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polygon points="22,0.5 99.5,0.5 99.5,78 78,99.5 0.5,99.5 0.5,22"></polygon>
+      </svg>
+      <span class="cursor-ticks"><i></i><i></i><i></i><i></i></span>
+      <span class="cursor-plus"><i></i><i></i></span>
+      <span class="cursor-content">
+        <Icon name="linkedin-brands" class="cursor-icon cursor-icon-linkedin" />
+        <span class="cursor-label"></span>
+        <Icon name="arrow-right-solid" class="cursor-icon cursor-icon-arrow" />
+      </span>
+    </div>
+    <span class="cursor-coords"></span>
+  </div>
+  <div class="cursor-dot"><i></i></div>
+</div>
+
+<style>
+  .cursor {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    pointer-events: none;
+    --ease: var(--ease-out-expo);
+  }
+
+  :global(html.has-cursor) .cursor {
+    display: block;
+  }
+
+  .cursor-ring,
+  .cursor-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+  }
+
+  /* The ring's size lives on an inner element so GSAP can own the outer
+     element's transform for position. */
+  .cursor-shape {
+    --s: 34px;
+    --stroke: color-mix(in oklab, var(--color-fog-300) 60%, transparent);
+    --fill: transparent;
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    transition:
+      width 0.5s var(--ease),
+      height 0.5s var(--ease),
+      opacity 0.3s,
+      scale 0.3s var(--ease);
+  }
+
+  .cursor-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .cursor-frame polygon {
+    fill: var(--fill);
+    stroke: var(--stroke);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    transition:
+      fill 0.3s,
+      stroke 0.3s;
+  }
+
+  .cursor-dot i {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    translate: -50% -50%;
+    background-color: var(--color-teal-300);
+    clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
+    transition:
+      opacity 0.25s,
+      scale 0.35s var(--ease);
+  }
+
+  .cursor-content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    opacity: 0;
+    scale: 0.6;
+    color: var(--color-ink-950);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+      opacity 0.25s,
+      scale 0.4s var(--ease);
+  }
+
+  .cursor-content :global(.cursor-icon) {
+    display: none;
+    flex-shrink: 0;
+  }
+
+  .cursor-content :global(.cursor-icon-arrow) {
+    width: 0.7rem;
+    height: 0.7rem;
+  }
+
+  .cursor-content :global(.cursor-icon-linkedin) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  /* Reticle ticks for the scan state. */
+  .cursor-ticks i {
+    position: absolute;
+    background-color: var(--color-teal-300);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .cursor-ticks i:nth-child(1),
+  .cursor-ticks i:nth-child(2) {
+    left: 50%;
+    width: 1px;
+    height: 10px;
+  }
+
+  .cursor-ticks i:nth-child(1) {
+    top: -14px;
+  }
+
+  .cursor-ticks i:nth-child(2) {
+    bottom: -14px;
+  }
+
+  .cursor-ticks i:nth-child(3),
+  .cursor-ticks i:nth-child(4) {
+    top: 50%;
+    width: 10px;
+    height: 1px;
+  }
+
+  .cursor-ticks i:nth-child(3) {
+    left: -14px;
+  }
+
+  .cursor-ticks i:nth-child(4) {
+    right: -14px;
+  }
+
+  .cursor-plus {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .cursor-plus i {
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1.5px;
+    translate: 0 -50%;
+    background-color: var(--color-teal-300);
+    transition: rotate 0.4s var(--ease);
+  }
+
+  .cursor-plus i:last-child {
+    rotate: 90deg;
+  }
+
+  .cursor-coords {
+    position: absolute;
+    left: 42px;
+    top: 26px;
+    padding: 0.2rem 0.45rem;
+    background-color: color-mix(in oklab, var(--color-ink-950) 82%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    color: var(--color-teal-300);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  /* ---- States ---- */
+
+  .cursor[data-state="hidden"] .cursor-shape,
+  .cursor[data-state="text"] .cursor-shape,
+  .cursor[data-state="hidden"] .cursor-dot i,
+  .cursor[data-state="text"] .cursor-dot i {
+    opacity: 0;
+  }
+
+  .cursor[data-state="link"] .cursor-shape {
+    --s: 54px;
+    --stroke: var(--color-bone-50);
+    --fill: color-mix(in oklab, var(--color-bone-50) 7%, transparent);
+  }
+
+  .cursor[data-state="link"] .cursor-dot i {
+    scale: 0.6;
+  }
+
+  .cursor[data-state="view"] .cursor-shape,
+  .cursor[data-state="linkedin"] .cursor-shape {
+    --s: 96px;
+    --stroke: var(--color-teal-400);
+    --fill: var(--color-teal-400);
+  }
+
+  .cursor[data-state="view"] .cursor-dot i,
+  .cursor[data-state="linkedin"] .cursor-dot i,
+  .cursor[data-state="toggle"] .cursor-dot i {
+    opacity: 0;
+  }
+
+  .cursor[data-state="view"] .cursor-content,
+  .cursor[data-state="linkedin"] .cursor-content {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .cursor[data-state="view"] :global(.cursor-icon-arrow) {
+    display: block;
+  }
+
+  .cursor[data-state="linkedin"] .cursor-content {
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.6rem;
+  }
+
+  .cursor[data-state="linkedin"] :global(.cursor-icon-linkedin) {
+    display: block;
+  }
+
+  .cursor[data-state="scan"] .cursor-shape {
+    --s: 64px;
+    --stroke: var(--color-teal-300);
+  }
+
+  .cursor[data-state="scan"] .cursor-ticks i,
+  .cursor[data-state="scan"] .cursor-coords {
+    opacity: 1;
+  }
+
+  .cursor[data-state="toggle"] .cursor-shape {
+    --s: 46px;
+    --stroke: var(--color-teal-400);
+  }
+
+  .cursor[data-state="toggle"] .cursor-plus {
+    opacity: 1;
+  }
+
+  .cursor[data-state="toggle"][data-open="true"] .cursor-plus i:last-child {
+    rotate: 0deg;
+  }
+
+  .cursor[data-pressed="true"] .cursor-shape {
+    scale: 0.86;
+  }
+</style>
