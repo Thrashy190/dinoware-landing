@@ -1,35 +1,82 @@
 ---
+import { Icon } from "astro-icon/components";
 import { site } from "@/data/site";
+import { services, type ServiceId } from "@/data/services";
+import { getLocale } from "@/i18n/config";
+import { anchors, paths } from "@/i18n/routes";
 
-const fields = [
-  {
-    id: "name",
-    label: "Name",
-    type: "text",
-    autocomplete: "name",
-    error: "Please tell us your name.",
+interface Props {
+  /** Service ticked by default, e.g. on that service's page. */
+  preselect?: ServiceId;
+}
+
+const { preselect } = Astro.props;
+const locale = getLocale(Astro);
+
+const copy = {
+  es: {
+    title: "Del pasado al futuro, hoy.",
+    tagline: "No sigas el cambio. Lidéralo.",
+    body: "¿Tienes una pregunta, una idea o un proyecto en mente? Nos encantará escucharte.",
+    next: "Te escribimos para agendar una reunión de aproximación. Ahí hablamos de alcance, tiempos y presupuesto.",
+    name: "Nombre",
+    nameError: "Escribe tu nombre.",
+    email: "Correo",
+    emailError: "Escribe un correo válido.",
+    company: "Empresa",
+    phone: "Teléfono",
+    optional: "opcional",
+    servicesLegend: "¿En qué te podemos ayudar?",
+    servicesHint: "Marca todo lo que aplique.",
+    serviceField: "Servicio",
+    yes: "Sí",
+    stageLegend: "¿En qué punto está tu proyecto?",
+    stageField: "Etapa",
+    stages: ["Es una idea", "Ya existe y quiero mejorarlo", "Necesito modernizar un sistema", "Otra cosa"],
+    message: "Cuéntanos tu proyecto",
+    messageError: "Escribe un mensaje breve.",
+    privacy: "Al enviar aceptas nuestro",
+    privacyLink: "aviso de privacidad",
+    submit: "Enviar mensaje",
+    sending: "Enviando…",
+    subject: "Nuevo proyecto desde el sitio de Dinoware",
+    pageField: "Página",
   },
-  {
-    id: "email",
-    label: "Email",
-    type: "email",
-    autocomplete: "email",
-    error: "Please enter a valid email address.",
+  en: {
+    title: "From past to future, today.",
+    tagline: "Don’t follow change. Lead it.",
+    body: "Have a question, idea, or project in mind? We’d love to hear from you.",
+    next: "We’ll write back to set up an intro meeting, where we talk scope, timing and budget.",
+    name: "Name",
+    nameError: "Please tell us your name.",
+    email: "Email",
+    emailError: "Please enter a valid email address.",
+    company: "Company",
+    phone: "Phone",
+    optional: "optional",
+    servicesLegend: "What can we help with?",
+    servicesHint: "Tick everything that applies.",
+    serviceField: "Service",
+    yes: "Yes",
+    stageLegend: "Where is your project today?",
+    stageField: "Stage",
+    stages: ["It's an idea", "It exists and I want to improve it", "I need to modernize a system", "Something else"],
+    message: "Tell us about your project",
+    messageError: "Please write a short message.",
+    privacy: "By sending this you accept our",
+    privacyLink: "privacy notice",
+    submit: "Send message",
+    sending: "Sending…",
+    subject: "New project from the Dinoware website",
+    pageField: "Page",
   },
-  {
-    id: "phone",
-    label: "Phone number",
-    type: "tel",
-    autocomplete: "tel",
-    inputmode: "tel",
-    maxlength: 10,
-    error: "Please enter your phone number.",
-  },
-] as const;
+}[locale];
+
+const thanksUrl = new URL(paths.thanks[locale], Astro.site ?? Astro.url).href;
 ---
 
 <section
-  id="contact"
+  id={anchors.contact[locale]}
   class="relative bg-ink-900 pb-24 fracture-top lg:pb-36"
   aria-labelledby="contact-title"
 >
@@ -40,13 +87,13 @@ const fields = [
         data-split
         class="font-display text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl lg:text-[3.6rem]"
       >
-        From past to future, today.
+        {copy.title}
       </h2>
-      <p data-reveal class="mt-6 text-xl font-medium text-bone-100">
-        Don’t follow change. Lead it.
-      </p>
-      <p data-reveal class="mt-3 max-w-md text-lg leading-relaxed text-fog-300">
-        Have a question, idea, or project in mind? We’d love to hear from you.
+      <p data-reveal class="mt-6 text-xl font-medium text-bone-100">{copy.tagline}</p>
+      <p data-reveal class="mt-3 max-w-md text-lg leading-relaxed text-fog-300">{copy.body}</p>
+      <p data-reveal class="mt-8 flex max-w-md gap-3 border-t border-ink-700 pt-6 leading-relaxed text-fog-300">
+        <span class="chamfer mt-2 h-2.5 w-2.5 shrink-0 bg-teal-400" style="--cut: 3px;" aria-hidden="true"></span>
+        {copy.next}
       </p>
     </div>
 
@@ -56,69 +103,170 @@ const fields = [
       action={site.formAction}
       method="POST"
       data-reveal
+      data-sending={copy.sending}
+      data-submit={copy.submit}
     >
-      {
-        fields.map((field) => (
-          <div class:list={["flex flex-col gap-2", field.id === "phone" && "sm:col-span-2"]}>
-            <label for={field.id} class="text-sm font-medium text-bone-100">
-              {field.label}
-            </label>
-            <input
-              id={field.id}
-              name={field.id}
-              type={field.type}
-              autocomplete={field.autocomplete}
-              inputmode={"inputmode" in field ? field.inputmode : undefined}
-              maxlength={"maxlength" in field ? field.maxlength : undefined}
-              aria-describedby={`${field.id}-error`}
-              class="field-input"
-              required
-            />
-            <p id={`${field.id}-error`} class="field-error">
-              {field.error}
-            </p>
-          </div>
-        ))
-      }
+      <input type="hidden" name="_subject" value={copy.subject} />
+      <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_next" value={thanksUrl} data-next={paths.thanks[locale]} />
+      <input type="hidden" name={copy.pageField} value={Astro.url.pathname} />
 
-      <div class="flex flex-col gap-2 sm:col-span-2">
-        <label for="message" class="text-sm font-medium text-bone-100">Message</label>
-        <textarea
-          id="message"
-          name="message"
-          rows="5"
-          aria-describedby="message-error"
-          class="field-input resize-y"
-          required></textarea>
-        <p id="message-error" class="field-error">Please write a short message.</p>
+      <div class="flex flex-col gap-2">
+        <label for="name" class="text-sm font-medium text-bone-100">{copy.name}</label>
+        <input id="name" name={copy.name} type="text" autocomplete="name" aria-describedby="name-error" class="field-input" required />
+        <p id="name-error" class="field-error">{copy.nameError}</p>
       </div>
 
-      <div class="sm:col-span-2">
+      <div class="flex flex-col gap-2">
+        <label for="email" class="text-sm font-medium text-bone-100">{copy.email}</label>
+        <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error" class="field-input" required />
+        <p id="email-error" class="field-error">{copy.emailError}</p>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="company" class="text-sm font-medium text-bone-100">
+          {copy.company} <span class="font-normal text-fog-400">({copy.optional})</span>
+        </label>
+        <input id="company" name={copy.company} type="text" autocomplete="organization" class="field-input" />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="phone" class="text-sm font-medium text-bone-100">
+          {copy.phone} <span class="font-normal text-fog-400">({copy.optional})</span>
+        </label>
+        <input id="phone" name={copy.phone} type="tel" inputmode="tel" autocomplete="tel" class="field-input" />
+      </div>
+
+      <fieldset class="sm:col-span-2">
+        <legend class="text-sm font-medium text-bone-100">{copy.servicesLegend}</legend>
+        <p class="mt-1 text-sm text-fog-400">{copy.servicesHint}</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {
+            services.map((service) => (
+              <label class="choice">
+                <input
+                  type="checkbox"
+                  name={`${copy.serviceField}: ${service.name[locale]}`}
+                  value={copy.yes}
+                  checked={service.id === preselect}
+                />
+                <span>{service.name[locale]}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="sm:col-span-2">
+        <legend class="text-sm font-medium text-bone-100">{copy.stageLegend}</legend>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {
+            copy.stages.map((stage) => (
+              <label class="choice">
+                <input type="radio" name={copy.stageField} value={stage} />
+                <span>{stage}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="flex flex-col gap-2 sm:col-span-2">
+        <label for="message" class="text-sm font-medium text-bone-100">{copy.message}</label>
+        <textarea id="message" name="message" rows="5" aria-describedby="message-error" class="field-input resize-y" required></textarea>
+        <p id="message-error" class="field-error">{copy.messageError}</p>
+      </div>
+
+      <div class="flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-fog-400">
+          {copy.privacy}
+          <a href={paths.privacy[locale]} class="text-fog-300 underline underline-offset-4 hover:text-teal-300">{copy.privacyLink}</a>.
+        </p>
         <button type="submit" class="btn btn-primary w-full sm:w-auto">
-          <span class="submit-label">Send message</span>
+          <span class="submit-label">{copy.submit}</span>
+          <Icon name="arrow-right-solid" class="btn-arrow h-3.5 w-3.5" />
         </button>
       </div>
     </form>
   </div>
 </section>
 
+<style>
+  /* Checkbox and radio chips: the native control stays, visually hidden. */
+  .choice {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .choice input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .choice span {
+    --cut: 7px;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding-inline: 1rem;
+    font-size: 0.925rem;
+    color: var(--color-fog-300);
+    background-color: var(--color-ink-950);
+    box-shadow: inset 0 0 0 1px #52727c;
+    clip-path: polygon(
+      var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut)
+    );
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .choice:hover span {
+    color: var(--color-bone-50);
+    box-shadow: inset 0 0 0 1px var(--color-fog-400);
+  }
+
+  .choice input:checked + span {
+    color: var(--color-ink-950);
+    background-color: var(--color-teal-400);
+    box-shadow: none;
+  }
+
+  .choice input:focus-visible + span {
+    outline: 2px solid var(--color-teal-400);
+    outline-offset: 2px;
+  }
+</style>
+
 <script>
   // The form posts to FormSubmit and navigates away; show progress meanwhile.
   document.querySelectorAll<HTMLFormElement>(".contact-form").forEach((form) => {
+    const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+    const label = form.querySelector(".submit-label");
+
+    // Come back to this site's thank-you page on whatever domain it runs.
+    const next = form.querySelector<HTMLInputElement>("input[name=_next]");
+    if (next?.dataset.next) next.value = new URL(next.dataset.next, location.origin).href;
+
     form.addEventListener("submit", () => {
-      const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
-      const label = form.querySelector(".submit-label");
       if (!button || !label) return;
       button.disabled = true;
-      label.textContent = "Sending…";
+      label.textContent = form.dataset.sending ?? "";
     });
 
     // Coming back from the FormSubmit page restores the page from bfcache.
     window.addEventListener("pageshow", () => {
-      const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
-      const label = form.querySelector(".submit-label");
       if (button) button.disabled = false;
-      if (label) label.textContent = "Send message";
+      if (label) label.textContent = form.dataset.submit ?? "";
     });
   });
 </script>

@@ -1,0 +1,26 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import AboutUs from "@/sections/AboutUs.astro";
+import Team from "@/sections/Team.astro";
+import Faq from "@/sections/Faq.astro";
+import { getLocale } from "@/i18n/config";
+import { paths } from "@/i18n/routes";
+
+const locale = getLocale(Astro);
+const meta = {
+  es: {
+    title: "Nosotros",
+    description: "Conoce la esencia de Dinoware: la fuerza del Jurásico unida a la tecnología de punta.",
+  },
+  en: {
+    title: "About us",
+    description: "Discover the essence of Dinoware: a fusion of Jurassic strength and cutting-edge technology.",
+  },
+}[locale];
+---
+
+<Layout title={meta.title} description={meta.description} paths={paths.about}>
+  <AboutUs />
+  <Team tone="about" />
+  <Faq />
+</Layout>

@@ -2,10 +2,11 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
+import { introReady, runIntro } from "./intro";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-export { gsap, ScrollTrigger, SplitText };
+export { gsap, ScrollTrigger, SplitText, introReady };
 
 export const reducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
@@ -122,8 +123,15 @@ function initReveals() {
 export function initMotion() {
   initSmoothScroll();
   initAnchors();
-  initReveals();
   document.documentElement.classList.add("motion-ready");
+
+  // Entrances wait for the intro screen, which also holds the scroll.
+  if (document.documentElement.classList.contains("is-loading")) lenis?.stop();
+  runIntro();
+  introReady.then(() => {
+    lenis?.start();
+    initReveals();
+  });
 
   // Fonts change line breaks and section heights; re-measure once loaded.
   document.fonts?.ready.then(() => ScrollTrigger.refresh());

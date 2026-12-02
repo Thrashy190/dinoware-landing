@@ -1,0 +1,94 @@
+---
+import { SYMBOL_PATH, SYMBOL_VIEWBOX } from "@/brand/marks";
+import { getLocale } from "@/i18n/config";
+import { ui } from "@/i18n/ui";
+
+const t = ui[getLocale(Astro)];
+---
+
+<!--
+  Intro screen. Only shown on the first page of a visit (see the inline
+  script in Layout); the symbol's outline traces itself as the page loads,
+  then the screen lifts away with a fractured edge.
+-->
+<div id="loader" class="loader" aria-hidden="true">
+  <div class="loader-inner">
+    <svg viewBox={SYMBOL_VIEWBOX} class="loader-mark">
+      <path class="loader-path" pathLength="1" fill-rule="evenodd" d={SYMBOL_PATH}></path>
+    </svg>
+    <div class="loader-meta">
+      <span>{t.loader}</span>
+      <span class="loader-count tabular-nums">000</span>
+    </div>
+    <div class="loader-track"><span class="loader-bar"></span></div>
+  </div>
+</div>
+
+<style>
+  .loader {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    place-items: center;
+    background-color: var(--color-ink-950);
+  }
+
+  :global(html.is-loading) {
+    overflow: hidden;
+  }
+
+  :global(html.is-loading) .loader {
+    display: grid;
+  }
+
+  .loader-inner {
+    width: min(62vw, 360px);
+  }
+
+  .loader-mark {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .loader-path {
+    fill: var(--color-bone-100);
+    fill-opacity: 0;
+    stroke: var(--color-teal-400);
+    stroke-width: 3.2;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .loader-meta {
+    margin-top: 2.25rem;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-fog-400);
+  }
+
+  .loader-count {
+    color: var(--color-teal-300);
+  }
+
+  .loader-track {
+    margin-top: 0.75rem;
+    height: 1px;
+    background-color: var(--color-ink-700);
+  }
+
+  .loader-bar {
+    display: block;
+    height: 100%;
+    background-color: var(--color-teal-400);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+</style>

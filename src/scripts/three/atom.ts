@@ -30,9 +30,10 @@ const COLORS = {
 };
 
 const ORBITS = [
-  { radius: 1.9, tilt: 1.18, roll: 0, speed: 0.22 },
-  { radius: 2.85, tilt: 1.22, roll: Math.PI / 3, speed: -0.14 },
-  { radius: 3.75, tilt: 1.2, roll: (2 * Math.PI) / 3, speed: 0.1 },
+  { radius: 1.75, tilt: 1.18, roll: 0, speed: 0.22 },
+  { radius: 2.6, tilt: 1.22, roll: Math.PI / 4, speed: -0.14 },
+  { radius: 3.35, tilt: 1.16, roll: Math.PI / 2, speed: 0.12 },
+  { radius: 4.1, tilt: 1.2, roll: (3 * Math.PI) / 4, speed: -0.09 },
 ];
 const OPEN_TILT = 0.32;
 /** Share of the stage's half-size the active orbit may use; the rest absorbs

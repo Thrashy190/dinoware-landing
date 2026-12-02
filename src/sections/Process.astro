@@ -1,0 +1,170 @@
+---
+import { processSteps } from "@/data/process";
+import { getLocale } from "@/i18n/config";
+import { anchors } from "@/i18n/routes";
+
+const locale = getLocale(Astro);
+const copy = {
+  es: {
+    title: "Cómo avanza un proyecto",
+    intro: "Cuatro etapas, cada una con algo concreto en tus manos al terminar. Nada de meses a ciegas.",
+    result: "Resultado",
+  },
+  en: {
+    title: "How a project moves",
+    intro: "Four stages, each one ending with something concrete in your hands. No months in the dark.",
+    result: "Outcome",
+  },
+}[locale];
+---
+
+<section
+  id={anchors.process[locale]}
+  class="process relative bg-ink-950 py-28 lg:py-40"
+  aria-labelledby="process-title"
+>
+  <div class="mx-auto max-w-7xl px-5 md:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
+      <h2
+        id="process-title"
+        data-split
+        class="font-display max-w-[14ch] text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl lg:text-6xl"
+      >
+        {copy.title}
+      </h2>
+      <p data-reveal class="max-w-md text-lg leading-relaxed text-fog-300">{copy.intro}</p>
+    </div>
+
+    <div class="process-track relative mt-16 pl-10 lg:mt-24 lg:pl-0 lg:pt-14">
+      <!-- The track: a dim rail with a teal line that advances with scroll. -->
+      <span class="rail" aria-hidden="true"><span class="rail-fill"></span></span>
+      <ol class="grid gap-12 lg:grid-cols-4 lg:gap-8">
+      {
+        processSteps.map((step, index) => (
+          <li class="step relative" data-step={index}>
+            <span class="node chamfer" style="--cut: 5px;" aria-hidden="true" />
+            <p class="font-mono text-sm text-teal-300">{String(index + 1).padStart(2, "0")}</p>
+            <h3 class="font-display mt-3 text-2xl font-semibold leading-tight text-bone-50 lg:text-[1.65rem]">
+              {step.name[locale]}
+            </h3>
+            <p class="mt-4 max-w-sm leading-relaxed text-fog-300">{step.body[locale]}</p>
+            <p class="mt-6 border-t border-ink-700 pt-4 text-sm">
+              <span class="block font-mono text-xs uppercase tracking-[0.08em] text-fog-400">{copy.result}</span>
+              <span class="step-result mt-1 block font-medium text-bone-100">{step.result[locale]}</span>
+            </p>
+          </li>
+        ))
+      }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Rail: vertical on the left on small screens, horizontal on top on desktop. */
+  .rail {
+    position: absolute;
+    left: 7px;
+    top: 0.4rem;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--color-ink-700);
+  }
+
+  .rail-fill {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-teal-400);
+    transform-origin: top;
+  }
+
+  .node {
+    position: absolute;
+    left: calc(-2.5rem + 1px);
+    top: 0.1rem;
+    width: 14px;
+    height: 14px;
+    background-color: var(--color-ink-600);
+    transition:
+      background-color 0.4s var(--ease-out-expo),
+      transform 0.5s var(--ease-out-expo);
+  }
+
+  .step[data-active="true"] .node {
+    background-color: var(--color-teal-400);
+    transform: scale(1.25);
+  }
+
+  .step-result {
+    transition: color 0.4s var(--ease-out-expo);
+  }
+
+  .step[data-active="true"] .step-result {
+    color: var(--color-teal-300);
+  }
+
+  @media (min-width: 1024px) {
+    .rail {
+      left: 0;
+      right: 0;
+      top: 6px;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+    }
+
+    .rail-fill {
+      transform-origin: left;
+    }
+
+    .node {
+      left: 0;
+      top: -3.5rem;
+    }
+  }
+
+  /* Without scroll animation everything is simply lit. */
+  @media (prefers-reduced-motion: reduce) {
+    .node {
+      background-color: var(--color-teal-400);
+    }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger } from "@/scripts/motion";
+
+  const track = document.querySelector<HTMLElement>(".process-track");
+  if (track) {
+    const fill = track.querySelector<HTMLElement>(".rail-fill");
+    const steps = Array.from(track.querySelectorAll<HTMLElement>(".step"));
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        desktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        mobile: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        const horizontal = Boolean(context.conditions?.desktop);
+        const prop = horizontal ? "scaleX" : "scaleY";
+        gsap.set(fill, { [prop]: 0 });
+        // Each step lights up as the line reaches it.
+        ScrollTrigger.create({
+          trigger: track,
+          start: horizontal ? "top 75%" : "top 70%",
+          end: horizontal ? "bottom 55%" : "bottom 60%",
+          scrub: 0.4,
+          onUpdate: (self) => {
+            gsap.set(fill, { [prop]: self.progress });
+            steps.forEach((step, i) => {
+              const at = horizontal ? i / steps.length : i / Math.max(1, steps.length - 1) * 0.92;
+              step.dataset.active = String(self.progress >= at);
+            });
+          },
+        });
+        return () => steps.forEach((step) => delete step.dataset.active);
+      },
+    );
+  }
+</script>

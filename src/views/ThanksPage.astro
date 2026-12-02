@@ -1,0 +1,49 @@
+---
+import { Icon } from "astro-icon/components";
+import Logo from "@/components/Logo.astro";
+import Layout from "@/layouts/Layout.astro";
+import { getLocale } from "@/i18n/config";
+import { homeAnchor, paths } from "@/i18n/routes";
+
+const locale = getLocale(Astro);
+const copy = {
+  es: {
+    title: "Mensaje enviado",
+    heading: "Gracias, ya tenemos tu mensaje.",
+    body: "Te escribimos pronto para agendar una reunión de aproximación y conocer tu proyecto.",
+    home: "Volver al inicio",
+    services: "Ver servicios",
+  },
+  en: {
+    title: "Message sent",
+    heading: "Thanks, we've got your message.",
+    body: "We'll write back soon to set up an intro meeting and learn about your project.",
+    home: "Back to home",
+    services: "See services",
+  },
+}[locale];
+---
+
+<Layout title={copy.title} paths={paths.thanks} contact={false}>
+  <section class="relative isolate flex min-h-[80dvh] items-center overflow-hidden bg-ink-950 pb-24 pt-36">
+    <Logo
+      variant="symbol"
+      class="pointer-events-none absolute -right-[10vw] top-1/2 -z-10 h-auto w-[min(70vw,860px)] -translate-y-1/2 text-ink-850"
+      decorative
+    />
+    <div class="mx-auto w-full max-w-7xl px-5 md:px-8">
+      <p class="eyebrow" data-reveal>{copy.title}</p>
+      <h1 data-split class="font-display mt-5 max-w-[16ch] text-5xl font-semibold leading-[1.04] text-bone-50 sm:text-6xl">
+        {copy.heading}
+      </h1>
+      <p data-reveal class="mt-6 max-w-lg text-lg leading-relaxed text-fog-300">{copy.body}</p>
+      <div data-reveal class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+        <a href={paths.home[locale]} class="btn btn-primary">
+          {copy.home}
+          <Icon name="arrow-right-solid" class="btn-arrow h-3.5 w-3.5" />
+        </a>
+        <a href={homeAnchor("services", locale)} class="link-underline pb-1 font-medium text-bone-100">{copy.services}</a>
+      </div>
+    </div>
+  </section>
+</Layout>

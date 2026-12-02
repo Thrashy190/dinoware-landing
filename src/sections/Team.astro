@@ -1,0 +1,110 @@
+---
+import { Icon } from "astro-icon/components";
+import { initials, team } from "@/data/team";
+import { getLocale } from "@/i18n/config";
+import { anchors } from "@/i18n/routes";
+
+interface Props {
+  /** The About page already has its own h1 and section rhythm. */
+  tone?: "home" | "about";
+}
+
+const { tone = "home" } = Astro.props;
+const locale = getLocale(Astro);
+const copy = {
+  es: {
+    title: "Quiénes lo construyen",
+    intro: "Un equipo pequeño que se queda con tu proyecto de principio a fin. Hablas con quien lo construye.",
+    linkedin: "en LinkedIn",
+  },
+  en: {
+    title: "The people behind it",
+    intro: "A small team that stays with your project from start to finish. You talk to the people who build it.",
+    linkedin: "on LinkedIn",
+  },
+}[locale];
+
+// Each monogram tile gets its own fracture angles, echoing the symbol's cracks.
+const angles = [
+  [128, 34],
+  [62, 151],
+  [104, 18],
+  [147, 76],
+];
+---
+
+<!-- People come from src/data/team.ts, which is placeholder content for now. -->
+<section
+  id={tone === "home" ? anchors.team[locale] : undefined}
+  class:list={["relative", tone === "home" ? "bg-ink-950 py-28 lg:py-40" : "bg-ink-900 pb-28 lg:pb-40"]}
+  aria-labelledby="team-title"
+>
+  <div class="mx-auto max-w-7xl px-5 md:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
+      <h2
+        id="team-title"
+        data-split
+        class="font-display text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl lg:text-6xl"
+      >
+        {copy.title}
+      </h2>
+      <p data-reveal class="max-w-md text-lg leading-relaxed text-fog-300">{copy.intro}</p>
+    </div>
+
+    <ul class="mt-14 grid gap-4 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4" role="list">
+      {
+        team.map((person, index) => {
+          const [a, b] = angles[index % angles.length];
+          return (
+            <li class="frame team-card flex flex-col p-5" style="--cut: 20px;" data-reveal>
+              <div
+                class="monogram frame-inner relative grid aspect-[4/3] place-items-center overflow-hidden"
+                style={`--cut: 14px; --a: ${a}deg; --b: ${b}deg;`}
+                aria-hidden="true"
+              >
+                <span class="font-display text-5xl font-semibold text-teal-300">{initials(person.name)}</span>
+              </div>
+              <h3 class="mt-6 text-xl font-semibold text-bone-50">{person.name}</h3>
+              <p class="mt-1 font-mono text-xs uppercase tracking-[0.08em] text-teal-300">{person.role[locale]}</p>
+              <p class="mt-4 flex-1 leading-relaxed text-fog-300">{person.bio[locale]}</p>
+              {person.linkedin && (
+                <a
+                  href={person.linkedin}
+                  class="mt-5 inline-flex items-center gap-2 text-sm text-fog-300 transition-colors hover:text-teal-300"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <Icon name="linkedin-brands" class="h-4 w-4" />
+                  <span>
+                    {person.name} <span class="sr-only">{copy.linkedin}</span>
+                  </span>
+                </a>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .team-card {
+    --frame-color: var(--color-ink-700);
+    --frame-fill: var(--color-ink-900);
+  }
+
+  /* Two hairline cracks across a dark tile, different for each person. */
+  .monogram {
+    background:
+      linear-gradient(var(--a), transparent calc(50% - 0.5px), var(--color-ink-600) 50%, transparent calc(50% + 0.5px)),
+      linear-gradient(var(--b), transparent calc(42% - 0.5px), var(--color-ink-700) 42%, transparent calc(42% + 0.5px)),
+      radial-gradient(120% 90% at 70% 20%, var(--color-ink-800), var(--color-ink-950));
+  }
+
+  @media (hover: hover) {
+    .team-card:hover {
+      --frame-color: var(--color-teal-500);
+    }
+  }
+</style>

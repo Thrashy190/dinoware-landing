@@ -1,8 +1,10 @@
+import type { Locale, Localized } from "@/i18n/config";
 import {
   siAngular,
   siApachekafka,
   siAstro,
   siBootstrap,
+  siClaude,
   siCloudflare,
   siDjango,
   siDocker,
@@ -43,7 +45,8 @@ import {
 /**
  * Monochrome marks. Most come from Simple Icons (CC0, 24x24 viewBox).
  * Simple Icons no longer ships Amazon and Microsoft marks, so AWS, Azure
- * and C# come from Devicon (MIT, 128x128 viewBox).
+ * and C# come from Devicon (MIT, 128x128 viewBox). Simple Icons has no
+ * OpenAI mark either; ChatGPT uses the one from LobeHub Icons (MIT, 24x24).
  */
 export interface Tech {
   name: string;
@@ -65,65 +68,100 @@ const DEVICON_AZURE =
 const DEVICON_CSHARP =
   "M117.5 33.5l.3-.2c-.6-1.1-1.5-2.1-2.4-2.6L67.1 2.9c-.8-.5-1.9-.7-3.1-.7-1.2 0-2.3.3-3.1.7l-48 27.9c-1.7 1-2.9 3.5-2.9 5.4v55.7c0 1.1.2 2.3.9 3.4l-.2.1c.5.8 1.2 1.5 1.9 1.9l48.2 27.9c.8.5 1.9.7 3.1.7 1.2 0 2.3-.3 3.1-.7l48-27.9c1.7-1 2.9-3.5 2.9-5.4V36.1c.1-.8 0-1.7-.4-2.6zm-53.5 70c-21.8 0-39.5-17.7-39.5-39.5S42.2 24.5 64 24.5c14.7 0 27.5 8.1 34.3 20l-13 7.5C81.1 44.5 73.1 39.5 64 39.5c-13.5 0-24.5 11-24.5 24.5s11 24.5 24.5 24.5c9.1 0 17.1-5 21.3-12.4l12.9 7.6c-6.8 11.8-19.6 19.8-34.2 19.8zM115 62h-3.2l-.9 4h4.1v5h-5l-1.2 6h-4.9l1.2-6h-3.8l-1.2 6h-4.8l1.2-6H94v-5h3.5l.9-4H94v-5h5.3l1.2-6h4.9l-1.2 6h3.8l1.2-6h4.8l-1.2 6h2.2v5zm-12.7 4h3.8l.9-4h-3.8z";
 
-export const techCategories: TechCategory[] = [
+const OPENAI =
+  "M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z";
+
+const si = (name: string, icon: { path: string }): Tech => ({ name, path: icon.path, size: 24 });
+
+/** Every technology the site can show, by name. */
+const catalog: Tech[] = [
+  si("JavaScript", siJavascript),
+  si("TypeScript", siTypescript),
+  si("Python", siPython),
+  si("Elixir", siElixir),
+  si("Java", siOpenjdk),
+  si("Rust", siRust),
+  si("Go", siGo),
+  { name: "C#", path: DEVICON_CSHARP, size: 128 },
+  si("React", siReact),
+  si("Nuxt", siNuxt),
+  si("Next.js", siNextdotjs),
+  si("Astro", siAstro),
+  si("Tailwind CSS", siTailwindcss),
+  si("Spring", siSpring),
+  si("NestJS", siNestjs),
+  si("Vue", siVuedotjs),
+  si("Tauri", siTauri),
+  si("Vite", siVite),
+  si("Flutter", siFlutter),
+  si("Django", siDjango),
+  si(".NET", siDotnet),
+  si("FastAPI", siFastapi),
+  si("Node.js", siNodedotjs),
+  si("Express", siExpress),
+  si("Angular", siAngular),
+  si("Bootstrap", siBootstrap),
+  si("PostgreSQL", siPostgresql),
+  si("MongoDB", siMongodb),
+  si("Redis", siRedis),
+  si("Kafka", siApachekafka),
+  si("TensorFlow", siTensorflow),
+  si("Claude", siClaude),
+  { name: "ChatGPT", path: OPENAI, size: 24 },
+  { name: "AWS", path: DEVICON_AWS, size: 128 },
+  { name: "Azure", path: DEVICON_AZURE, size: 128 },
+  si("Google Cloud", siGooglecloud),
+  si("Cloudflare", siCloudflare),
+  si("Vercel", siVercel),
+  si("Firebase", siFirebase),
+  si("Terraform", siTerraform),
+  si("Docker", siDocker),
+  si("Kubernetes", siKubernetes),
+  si("GitHub Actions", siGithubactions),
+  si("Jenkins", siJenkins),
+];
+
+const byName = new Map(catalog.map((tech) => [tech.name, tech]));
+
+export function getTech(name: string): Tech {
+  const tech = byName.get(name);
+  if (!tech) throw new Error(`Unknown technology: ${name}`);
+  return tech;
+}
+
+const categories: { id: string; label: Localized; items: string[] }[] = [
   {
     id: "languages",
-    label: "Languages",
-    items: [
-      { name: "JavaScript", path: siJavascript.path, size: 24 },
-      { name: "TypeScript", path: siTypescript.path, size: 24 },
-      { name: "Python", path: siPython.path, size: 24 },
-      { name: "Elixir", path: siElixir.path, size: 24 },
-      { name: "Java", path: siOpenjdk.path, size: 24 },
-      { name: "Rust", path: siRust.path, size: 24 },
-      { name: "Go", path: siGo.path, size: 24 },
-      { name: "C#", path: DEVICON_CSHARP, size: 128 },
-    ],
+    label: { es: "Lenguajes", en: "Languages" },
+    items: ["JavaScript", "TypeScript", "Python", "Elixir", "Java", "Rust", "Go", "C#"],
   },
   {
     id: "frameworks",
-    label: "Frontend / Backend",
+    label: { es: "Frontend / Backend", en: "Frontend / Backend" },
     items: [
-      { name: "React", path: siReact.path, size: 24 },
-      { name: "Nuxt", path: siNuxt.path, size: 24 },
-      { name: "Next.js", path: siNextdotjs.path, size: 24 },
-      { name: "Astro", path: siAstro.path, size: 24 },
-      { name: "Tailwind CSS", path: siTailwindcss.path, size: 24 },
-      { name: "Spring", path: siSpring.path, size: 24 },
-      { name: "NestJS", path: siNestjs.path, size: 24 },
-      { name: "Vue", path: siVuedotjs.path, size: 24 },
-      { name: "Tauri", path: siTauri.path, size: 24 },
-      { name: "Vite", path: siVite.path, size: 24 },
-      { name: "Flutter", path: siFlutter.path, size: 24 },
-      { name: "Django", path: siDjango.path, size: 24 },
-      { name: ".NET", path: siDotnet.path, size: 24 },
-      { name: "FastAPI", path: siFastapi.path, size: 24 },
-      { name: "Node.js", path: siNodedotjs.path, size: 24 },
-      { name: "Express", path: siExpress.path, size: 24 },
-      { name: "Angular", path: siAngular.path, size: 24 },
-      { name: "Bootstrap", path: siBootstrap.path, size: 24 },
+      "React", "Nuxt", "Next.js", "Astro", "Tailwind CSS", "Spring", "NestJS", "Vue", "Tauri",
+      "Vite", "Flutter", "Django", ".NET", "FastAPI", "Node.js", "Express", "Angular", "Bootstrap",
     ],
   },
   {
+    id: "data-ai",
+    label: { es: "Datos e IA", en: "Data & AI" },
+    items: ["PostgreSQL", "MongoDB", "Redis", "Kafka", "TensorFlow", "Claude", "ChatGPT"],
+  },
+  {
     id: "infrastructure",
-    label: "DevOps & Infra",
+    label: { es: "Nube y DevOps", en: "Cloud & DevOps" },
     items: [
-      { name: "AWS", path: DEVICON_AWS, size: 128 },
-      { name: "Cloudflare", path: siCloudflare.path, size: 24 },
-      { name: "Terraform", path: siTerraform.path, size: 24 },
-      { name: "Google Cloud", path: siGooglecloud.path, size: 24 },
-      { name: "Docker", path: siDocker.path, size: 24 },
-      { name: "GitHub Actions", path: siGithubactions.path, size: 24 },
-      { name: "Kubernetes", path: siKubernetes.path, size: 24 },
-      { name: "Jenkins", path: siJenkins.path, size: 24 },
-      { name: "Kafka", path: siApachekafka.path, size: 24 },
-      { name: "MongoDB", path: siMongodb.path, size: 24 },
-      { name: "PostgreSQL", path: siPostgresql.path, size: 24 },
-      { name: "Redis", path: siRedis.path, size: 24 },
-      { name: "Azure", path: DEVICON_AZURE, size: 128 },
-      { name: "TensorFlow", path: siTensorflow.path, size: 24 },
-      { name: "Vercel", path: siVercel.path, size: 24 },
-      { name: "Firebase", path: siFirebase.path, size: 24 },
+      "AWS", "Azure", "Google Cloud", "Cloudflare", "Vercel", "Firebase",
+      "Terraform", "Docker", "Kubernetes", "GitHub Actions", "Jenkins",
     ],
   },
 ];
+
+export function getTechCategories(locale: Locale): TechCategory[] {
+  return categories.map((category) => ({
+    id: category.id,
+    label: category.label[locale],
+    items: category.items.map(getTech),
+  }));
+}

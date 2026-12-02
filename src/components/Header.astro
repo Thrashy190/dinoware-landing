@@ -1,97 +1,416 @@
 ---
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
 import Logo from "@/components/Logo.astro";
-import { navigation } from "@/data/site";
+import { getNavigation } from "@/data/site";
+import { services } from "@/data/services";
+import { getLocale, localeNames, locales, type Localized } from "@/i18n/config";
+import { anchors, homeAnchor, paths as routes, servicePath } from "@/i18n/routes";
+import { ui } from "@/i18n/ui";
 
-const path = Astro.url.pathname.replace(/\/$/, "") || "/";
-const isCurrent = (href: string) => !href.includes("#") && href === path;
+interface Props {
+  /** This page in each language. */
+  paths: Localized;
+  /** Whether this page ends with the contact form. */
+  hasContact?: boolean;
+}
+
+const { paths, hasContact = true } = Astro.props;
+const locale = getLocale(Astro);
+const t = ui[locale];
+const navigation = getNavigation(locale);
+const contactHref = hasContact ? `#${anchors.contact[locale]}` : homeAnchor("contact", locale);
+const current = Astro.url.pathname.replace(/\/?$/, "/");
+const isAbout = current === routes.about[locale];
 ---
 
-<header
-  id="site-header"
-  class="site-header fixed inset-x-0 top-0 z-50 h-16 lg:h-[72px]"
-  data-state="top"
->
-  <div class="relative z-10 mx-auto flex h-full max-w-7xl items-center justify-between px-5 md:px-8">
-    <a href="/#home" class="flex items-center gap-3" aria-label="Dinoware, back to home">
+<header id="site-header" class="site-header" data-state="top">
+  <div class="header-bar">
+    <a href={routes.home[locale]} class="flex shrink-0 items-center gap-3" aria-label={t.homeLabel}>
       <Logo variant="symbol" class="h-7 w-auto text-bone-100" decorative />
-      <Logo variant="wordmark" class="h-[13px] w-auto text-bone-100" decorative />
+      <Logo variant="wordmark" class="hidden h-[13px] w-auto text-bone-100 sm:block" decorative />
     </a>
 
-    <nav aria-label="Primary" class="hidden lg:block">
-      <ul class="flex items-center gap-9 text-[0.95rem] font-medium text-fog-300">
+    <nav aria-label={locale === "es" ? "Principal" : "Primary"} class="hidden lg:block">
+      <ul class="flex items-center gap-1 text-[0.95rem] font-medium">
         {
-          navigation.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class="link-underline pb-1 transition-colors hover:text-bone-50 aria-[current=page]:text-bone-50"
-                aria-current={isCurrent(item.href) ? "page" : undefined}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))
+          navigation.map((item) =>
+            item.key === "services" ? (
+              <li>
+                <button
+                  type="button"
+                  class="nav-link inline-flex items-center gap-1.5"
+                  aria-expanded="false"
+                  aria-controls="services-panel"
+                  data-panel-toggle
+                  data-spy={item.anchor}
+                >
+                  {item.label}
+                  <svg class="nav-caret h-2.5 w-2.5" viewBox="0 0 10 10" aria-hidden="true">
+                    <path d="M1 3.5 5 7l4-3.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </button>
+              </li>
+            ) : (
+              <li>
+                <a
+                  href={item.href}
+                  class="nav-link"
+                  data-spy={item.anchor}
+                  aria-current={item.key === "about" && isAbout ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
         }
       </ul>
     </nav>
 
-    <button
-      id="menu-toggle"
-      type="button"
-      class="relative -mr-2 flex h-11 w-11 items-center justify-center lg:hidden"
-      aria-expanded="false"
-      aria-controls="mobile-menu"
-    >
-      <span class="sr-only">Open menu</span>
-      <span class="menu-line menu-line-top absolute h-[2px] w-6 bg-bone-100"></span>
-      <span class="menu-line menu-line-bottom absolute h-[2px] w-6 bg-bone-100"></span>
-    </button>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <nav aria-label={t.languageLabel} class="lang-switch">
+        {
+          locales.map((l) => (
+            <a
+              href={paths[l]}
+              hreflang={l}
+              lang={l}
+              aria-current={l === locale ? "true" : undefined}
+              title={l === locale ? localeNames[l] : t.switchTo}
+            >
+              {l.toUpperCase()}
+            </a>
+          ))
+        }
+      </nav>
+      <a href={contactHref} class="btn btn-primary btn-sm hidden sm:inline-flex">
+        {t.cta}
+        <Icon name="arrow-right-solid" class="btn-arrow h-3 w-3" />
+      </a>
+      <button
+        id="menu-toggle"
+        type="button"
+        class="relative -mr-1 flex h-11 w-11 items-center justify-center lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-label-open={t.menuOpen}
+        data-label-close={t.menuClose}
+      >
+        <span class="sr-only">{t.menuOpen}</span>
+        <span class="menu-line menu-line-top absolute h-[2px] w-6 bg-bone-100"></span>
+        <span class="menu-line menu-line-bottom absolute h-[2px] w-6 bg-bone-100"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Services panel: opens from "Services" on hover, click or keyboard. -->
+  <div id="services-panel" class="services-panel hidden lg:block" data-open="false">
+    <div class="frame panel-frame" style="--cut: 22px; --frame-color: var(--color-ink-700); --frame-fill: var(--color-ink-900);">
+      <div class="grid grid-cols-12 gap-2 p-3">
+        <ul class="col-span-8 grid grid-cols-2 gap-1" role="list">
+          {
+            services.map((service, index) => (
+              <li>
+                <a href={servicePath(service.slug, locale)} class="panel-link" data-preview={service.id}>
+                  <span class="font-mono text-xs text-teal-300">{String(index + 1).padStart(2, "0")}</span>
+                  <span>
+                    <span class="block font-semibold text-bone-50">{service.name[locale]}</span>
+                    <span class="mt-1 block text-sm leading-snug text-fog-300">{service.short[locale]}</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="panel-aside col-span-4">
+          <div class="panel-preview frame-inner" style="--cut: 16px;" aria-hidden="true">
+            {
+              services.map((service, index) => (
+                <Image
+                  src={service.image}
+                  alt=""
+                  widths={[400, 640]}
+                  sizes="320px"
+                  loading="lazy"
+                  data-preview-img={service.id}
+                  class:list={["panel-img", index === 0 && "is-active"]}
+                />
+              ))
+            }
+          </div>
+          <p class="mt-4 text-sm text-fog-300">
+            {t.notSure}
+            <a href={contactHref} class="link-underline font-medium text-teal-300" data-panel-close>
+              {t.notSureLink}
+            </a>
+          </p>
+          <a href={homeAnchor("services", locale)} class="link-underline mt-2 inline-block text-sm font-medium text-bone-100" data-panel-close>
+            {t.allServices}
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
 <!-- Outside <header>: its backdrop-filter/transform would trap a fixed child. -->
-<div
-  id="mobile-menu"
-  class="fixed inset-0 z-40 hidden flex-col justify-between bg-ink-950 px-5 pb-10 pt-24 lg:hidden"
->
-  <nav aria-label="Mobile">
-    <ul class="flex flex-col gap-1">
+<div id="mobile-menu" class="fixed inset-0 z-40 hidden flex-col bg-ink-950 px-5 pb-8 pt-24 lg:hidden">
+  <nav aria-label={locale === "es" ? "Móvil" : "Mobile"} class="flex-1 overflow-y-auto">
+    <ul class="flex flex-col">
       {
         navigation.map((item) => (
-          <li class="overflow-hidden">
-            <a
-              href={item.href}
-              class="mobile-link font-display block py-3 text-[2rem] font-semibold leading-tight text-bone-100 aria-[current=page]:text-teal-400"
-              aria-current={isCurrent(item.href) ? "page" : undefined}
-            >
-              {item.label}
-            </a>
+          <li class="overflow-hidden border-b border-ink-800">
+            {item.key === "services" ? (
+              <details class="mobile-services">
+                <summary class="mobile-link font-display flex cursor-pointer list-none items-center justify-between py-4 text-[1.75rem] font-semibold leading-tight text-bone-100 [&::-webkit-details-marker]:hidden">
+                  {item.label}
+                  <svg class="mobile-caret h-4 w-4 text-teal-400" viewBox="0 0 10 10" aria-hidden="true">
+                    <path d="M1 3.5 5 7l4-3.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+                  </svg>
+                </summary>
+                <ul class="grid gap-1 pb-4">
+                  {services.map((service, index) => (
+                    <li>
+                      <a href={servicePath(service.slug, locale)} class="flex items-baseline gap-3 py-2 text-lg text-fog-300 hover:text-bone-50">
+                        <span class="font-mono text-xs text-teal-300">{String(index + 1).padStart(2, "0")}</span>
+                        {service.name[locale]}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : (
+              <a
+                href={item.href}
+                class="mobile-link font-display block py-4 text-[1.75rem] font-semibold leading-tight text-bone-100"
+              >
+                {item.label}
+              </a>
+            )}
           </li>
         ))
       }
     </ul>
   </nav>
-  <Logo variant="symbol" class="mobile-symbol h-24 w-auto self-end text-ink-700" decorative />
+  <div class="mobile-foot mt-6 flex flex-col gap-4">
+    <a href={contactHref} class="btn btn-primary w-full">
+      {t.ctaLong}
+      <Icon name="arrow-right-solid" class="btn-arrow h-3.5 w-3.5" />
+    </a>
+  </div>
 </div>
 
 <style>
   .site-header {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 50;
+    padding-inline: 0;
+    padding-top: 0;
     transition:
-      transform 0.45s var(--ease-out-expo),
-      background-color 0.3s,
-      border-color 0.3s;
-    border-bottom: 1px solid transparent;
+      transform 0.5s var(--ease-out-expo),
+      padding 0.5s var(--ease-out-expo);
+  }
+
+  /* At the top the bar is the page's own edge; once scrolling it lifts into
+     a floating, framed bar with a cut corner. */
+  .header-bar {
+    --bar-cut: 0px;
+    position: relative;
+    margin-inline: auto;
+    display: flex;
+    height: 4.5rem;
+    max-width: 80rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-inline: 1.25rem;
+    clip-path: polygon(
+      var(--bar-cut) 0,
+      100% 0,
+      100% calc(100% - var(--bar-cut)),
+      calc(100% - var(--bar-cut)) 100%,
+      0 100%,
+      0 var(--bar-cut)
+    );
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px transparent;
+    transition:
+      height 0.5s var(--ease-out-expo),
+      background-color 0.4s,
+      box-shadow 0.4s,
+      --bar-cut 0.5s var(--ease-out-expo);
+  }
+
+  @media (min-width: 768px) {
+    .header-bar {
+      padding-inline: 2rem;
+    }
   }
 
   .site-header[data-state="scrolled"] {
-    background-color: color-mix(in oklab, var(--color-ink-950) 82%, transparent);
+    padding-inline: 0.75rem;
+    padding-top: 0.75rem;
+  }
+
+  .site-header[data-state="scrolled"] .header-bar {
+    --bar-cut: 14px;
+    height: 3.75rem;
+    padding-inline: 1rem;
+    background-color: color-mix(in oklab, var(--color-ink-900) 84%, transparent);
     backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
-    border-color: var(--color-ink-700);
+    box-shadow: inset 0 0 0 1px var(--color-ink-700);
+  }
+
+  @media (min-width: 768px) {
+    .site-header[data-state="scrolled"] .header-bar {
+      padding-inline: 1.25rem;
+    }
   }
 
   .site-header[data-hidden="true"] {
-    transform: translateY(-100%);
+    transform: translateY(-110%);
+  }
+
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    height: 2.5rem;
+    align-items: center;
+    padding-inline: 0.85rem;
+    color: var(--color-fog-300);
+    transition: color 0.25s;
+  }
+
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.35rem;
+    height: 1px;
+    background-color: var(--color-teal-400);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+
+  .nav-link:hover,
+  .nav-link[aria-expanded="true"],
+  .nav-link[aria-current],
+  .nav-link[data-active="true"] {
+    color: var(--color-bone-50);
+  }
+
+  .nav-link[aria-current]::after,
+  .nav-link[data-active="true"]::after {
+    transform: scaleX(1);
+  }
+
+  .nav-caret {
+    transition: transform 0.35s var(--ease-out-expo);
+  }
+
+  .nav-link[aria-expanded="true"] .nav-caret {
+    transform: rotate(180deg);
+  }
+
+  /* Language switch: two mono letters, the current one boxed. */
+  .lang-switch {
+    display: flex;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+  }
+
+  .lang-switch a {
+    display: grid;
+    place-items: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    color: var(--color-fog-400);
+    transition: color 0.2s;
+  }
+
+  .lang-switch a:hover {
+    color: var(--color-bone-50);
+  }
+
+  .lang-switch a[aria-current] {
+    color: var(--color-teal-300);
+    box-shadow: inset 0 0 0 1px var(--color-ink-600);
+  }
+
+  .services-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-inline: auto;
+    max-width: 56rem;
+    padding-top: 0.5rem;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.3s var(--ease-out-expo),
+      transform 0.45s var(--ease-out-expo),
+      visibility 0s 0.3s;
+  }
+
+  .services-panel[data-open="true"] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s var(--ease-out-expo),
+      transform 0.45s var(--ease-out-expo);
+  }
+
+  .panel-link {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    gap: 0.25rem;
+    padding: 1rem;
+    transition: background-color 0.25s;
+  }
+
+  .panel-link:hover,
+  .panel-link:focus-visible {
+    background-color: var(--color-ink-800);
+  }
+
+  .panel-aside {
+    padding: 0.5rem 0.5rem 0.75rem;
+  }
+
+  .panel-preview {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: var(--color-ink-850);
+  }
+
+  .panel-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.06);
+    filter: saturate(0.85) brightness(0.88);
+    transition:
+      opacity 0.4s var(--ease-out-expo),
+      transform 0.9s var(--ease-out-expo);
+  }
+
+  .panel-img.is-active {
+    opacity: 1;
+    transform: none;
   }
 
   .menu-line {
@@ -114,9 +433,13 @@ const isCurrent = (href: string) => !href.includes("#") && href === path;
     transform: rotate(-45deg);
   }
 
+  .mobile-services[open] .mobile-caret {
+    transform: rotate(180deg);
+  }
+
   @media (prefers-reduced-transparency: reduce) {
-    .site-header[data-state="scrolled"] {
-      background-color: var(--color-ink-950);
+    .site-header[data-state="scrolled"] .header-bar {
+      background-color: var(--color-ink-900);
       backdrop-filter: none;
     }
   }

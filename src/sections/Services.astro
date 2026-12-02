@@ -1,6 +1,23 @@
 ---
 import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
 import { services } from "@/data/services";
+import { getLocale } from "@/i18n/config";
+import { anchors, servicePath } from "@/i18n/routes";
+
+const locale = getLocale(Astro);
+const copy = {
+  es: {
+    title: "Lo que construimos",
+    intro: "Seis servicios, de la interfaz que usa tu cliente a la infraestructura que la sostiene. Toma uno o todo el stack.",
+    more: "Ver servicio",
+  },
+  en: {
+    title: "What we build",
+    intro: "Six services, from the interface your customers touch to the infrastructure underneath. Take one, or the whole stack.",
+    more: "See service",
+  },
+}[locale];
 
 type CellKind = "feature" | "tile" | "wide" | "panorama";
 
@@ -61,20 +78,23 @@ const bodySize: Record<CellKind, string> = {
 ---
 
 <section
-  id="services"
+  id={anchors.services[locale]}
   class="relative bg-ink-900 pb-24 fracture-top lg:pb-36"
   aria-labelledby="services-title"
 >
   <div class="mx-auto max-w-7xl px-5 md:px-8">
-    <h2
-      id="services-title"
-      data-split
-      class="font-display max-w-4xl text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl lg:text-6xl"
-    >
-      Where ideas become reality
-    </h2>
+    <div class="flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
+      <h2
+        id="services-title"
+        data-split
+        class="font-display max-w-4xl text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl lg:text-6xl"
+      >
+        {copy.title}
+      </h2>
+      <p data-reveal class="max-w-md text-lg leading-relaxed text-fog-300">{copy.intro}</p>
+    </div>
 
-    <ul class="services-grid mt-12 lg:mt-16" role="list" data-treatment="natural">
+    <ul class="services-grid mt-12 lg:mt-16" role="list">
       {
         services.map((service) => {
           const cell = cells[service.id];
@@ -98,11 +118,17 @@ const bodySize: Record<CellKind, string> = {
               <div class="cell-scrim frame-inner absolute inset-[1px]" aria-hidden="true" />
               <div class="relative flex h-full flex-col justify-end p-6 lg:p-7">
                 <h3 class:list={["font-display font-semibold leading-tight text-bone-50", titleSize[cell.kind]]}>
-                  {service.name}
+                  <a href={servicePath(service.slug, locale)} class="cell-link">
+                    {service.name[locale]}
+                  </a>
                 </h3>
                 <p class:list={["mt-3 leading-relaxed text-bone-100/85", bodySize[cell.kind]]}>
-                  {service.description}
+                  {service.summary[locale]}
                 </p>
+                <span class="cell-more mt-5 inline-flex items-center gap-2 text-sm font-medium text-teal-300" aria-hidden="true">
+                  {copy.more}
+                  <Icon name="arrow-right-solid" class="h-3 w-3" />
+                </span>
               </div>
             </li>
           );
@@ -128,7 +154,7 @@ const bodySize: Record<CellKind, string> = {
 
   .service-cell {
     --frame-color: var(--color-ink-700);
-    min-height: 22rem;
+    min-height: 24rem;
     transition: background-color 0.5s var(--ease-out-expo);
   }
 
@@ -172,12 +198,32 @@ const bodySize: Record<CellKind, string> = {
   }
 
   /* Natural color, graded down so every photo sits in the same dark key. */
-  [data-treatment="natural"] .cell-img {
+  .cell-img {
     filter: saturate(0.85) brightness(0.88) contrast(1.05);
   }
 
-  [data-treatment="duotone"] .cell-img {
-    filter: url("#duotone-ink-teal");
+  /* The whole cell is the link; the heading's anchor stretches over it. */
+  .cell-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .cell-link:focus-visible {
+    outline: none;
+  }
+
+  .service-cell:has(.cell-link:focus-visible) {
+    --frame-color: var(--color-teal-400);
+  }
+
+  .cell-more {
+    transform: translateY(4px);
+    opacity: 0.75;
+    transition:
+      transform 0.5s var(--ease-out-expo),
+      opacity 0.5s var(--ease-out-expo);
   }
 
   .cell-scrim {
@@ -220,8 +266,13 @@ const bodySize: Record<CellKind, string> = {
       transform: scale(1.07);
     }
 
-    [data-treatment="natural"] .service-cell:hover .cell-img {
+    .service-cell:hover .cell-img {
       filter: saturate(1) brightness(0.92) contrast(1.05);
+    }
+
+    .service-cell:hover .cell-more {
+      transform: none;
+      opacity: 1;
     }
   }
 </style>

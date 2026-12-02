@@ -1,18 +1,37 @@
+import type { Locale } from "@/i18n/config";
+import { anchors, homeAnchor, paths, type AnchorKey } from "@/i18n/routes";
+import { ui } from "@/i18n/ui";
+
 export const site = {
   name: "Dinoware",
-  description:
-    "Dinoware is a software consultancy. We blend history, science, and technology to create digital experiences with real impact.",
-  tagline: "Building the future with reliable and modern tech solutions.",
   formAction: "https://formsubmit.co/39feb51282cbd3f3f494ce1fc466ba98",
 };
 
-export const navigation = [
-  { label: "Home", href: "/#home" },
-  { label: "Services", href: "/#services" },
-  { label: "Technologies", href: "/#tech-stack" },
-  { label: "About Us", href: "/about-us" },
-  { label: "Contact Us", href: "/#contact" },
-];
+export interface NavItem {
+  key: "services" | "process" | "work" | "about" | "faq";
+  label: string;
+  href: string;
+  /** Home section the link scrolls to, for the scroll spy. */
+  anchor?: string;
+}
+
+/** Primary navigation. "Services" also opens the services panel. */
+export function getNavigation(locale: Locale): NavItem[] {
+  const t = ui[locale].nav;
+  const section = (key: AnchorKey & NavItem["key"]): NavItem => ({
+    key,
+    label: t[key],
+    href: homeAnchor(key, locale),
+    anchor: anchors[key][locale],
+  });
+  return [
+    section("services"),
+    section("process"),
+    section("work"),
+    { key: "about", label: t.about, href: paths.about[locale] },
+    section("faq"),
+  ];
+}
 
 /**
  * Social profiles. An entry is only rendered once it has an `href`,

@@ -1,0 +1,286 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { company } from "@/data/company";
+import { getLocale } from "@/i18n/config";
+import { paths } from "@/i18n/routes";
+
+/*
+ * Privacy notice under Mexico's Ley Federal de Protección de Datos
+ * Personales en Posesión de los Particulares (DOF 20-03-2025, last amended
+ * DOF 14-11-2025). Sections follow the six elements of Article 15; the
+ * response times are those of Article 31. The controller's details live in
+ * src/data/company.ts and are still pending.
+ */
+const locale = getLocale(Astro);
+const updated = new Date(`${company.noticeUpdated}T12:00:00`).toLocaleDateString(
+  locale === "es" ? "es-MX" : "en-US",
+  { day: "numeric", month: "long", year: "numeric" },
+);
+const email = company.privacyEmail;
+const isEmail = email.includes("@") && !email.startsWith("[");
+---
+
+<Layout
+  title={locale === "es" ? "Aviso de privacidad" : "Privacy notice"}
+  description={locale === "es"
+    ? "Cómo trata Dinoware los datos personales que recibe a través de este sitio."
+    : "How Dinoware handles the personal data it receives through this website."}
+  paths={paths.privacy}
+  contact={false}
+>
+  <article class="legal bg-ink-950 pb-28 pt-32 lg:pb-40 lg:pt-44">
+    <div class="mx-auto max-w-3xl px-5 md:px-8">
+      <p class="eyebrow">{locale === "es" ? "Legal" : "Legal"}</p>
+      <h1 class="font-display mt-5 text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl lg:text-6xl">
+        {locale === "es" ? "Aviso de privacidad" : "Privacy notice"}
+      </h1>
+      <p class="mt-6 font-mono text-xs uppercase tracking-[0.08em] text-fog-400">
+        {locale === "es" ? "Última actualización" : "Last updated"}: {updated}
+      </p>
+
+      {
+        company.pending && (
+          <p class="pending frame mt-10 p-5 text-sm leading-relaxed text-bone-100" style="--cut: 14px; --frame-color: var(--color-teal-700); --frame-fill: var(--color-ink-900);">
+            {locale === "es"
+              ? "Este aviso está en preparación: los datos del responsable entre corchetes se publicarán en cuanto Dinoware quede constituida."
+              : "This notice is being finalised: the controller's details in brackets will be published once Dinoware is incorporated."}
+          </p>
+        )
+      }
+
+      {
+        locale === "es" ? (
+          <div class="prose-legal mt-12">
+            <p>
+              Este aviso explica cómo tratamos los datos personales que nos compartes a través de este sitio, conforme a la
+              Ley Federal de Protección de Datos Personales en Posesión de los Particulares.
+            </p>
+
+            <h2>1. Quién es el responsable</h2>
+            <p>
+              El responsable del tratamiento de tus datos es <strong>{company.controller}</strong> («Dinoware»), con domicilio en{" "}
+              {company.address}. Para cualquier tema de privacidad escríbenos a{" "}
+              {isEmail ? <a href={`mailto:${email}`}>{email}</a> : <strong>{email}</strong>}.
+            </p>
+
+            <h2>2. Qué datos tratamos</h2>
+            <p>Cuando usas el formulario de contacto recibimos:</p>
+            <ul>
+              <li>Nombre y correo electrónico.</li>
+              <li>Empresa y teléfono, si decides compartirlos.</li>
+              <li>Los servicios que te interesan, la etapa de tu proyecto y tu mensaje.</li>
+              <li>La página desde la que nos escribes.</li>
+            </ul>
+            <p>
+              Al visitar el sitio, nuestro proveedor de hospedaje registra datos técnicos como la dirección IP y el tipo de
+              navegador para operar y proteger el servicio.
+            </p>
+            <p>
+              No solicitamos datos personales sensibles. Te pedimos no incluirlos en tu mensaje (por ejemplo, información de
+              salud, origen étnico o creencias).
+            </p>
+
+            <h2>3. Para qué los usamos</h2>
+            <p>Usamos tus datos para estas finalidades, necesarias para atender tu solicitud:</p>
+            <ul>
+              <li>Responder tu mensaje.</li>
+              <li>Contactarte para agendar una reunión de aproximación sobre tu proyecto.</li>
+              <li>Preparar una propuesta si nos la pides y darle seguimiento.</li>
+            </ul>
+            <p>
+              No usamos tus datos para publicidad, boletines ni otras finalidades secundarias. Si algún día quisiéramos
+              hacerlo, te pediríamos antes tu consentimiento.
+            </p>
+
+            <h2>4. Con quién los compartimos</h2>
+            <p>
+              No vendemos ni transferimos tus datos personales a terceros. Para operar el sitio nos apoyamos en proveedores
+              que los tratan solo por nuestra cuenta y bajo nuestras instrucciones:
+            </p>
+            <ul>
+              <li><strong>FormSubmit</strong>, que entrega a nuestro correo los mensajes del formulario.</li>
+              <li><strong>Cloudflare</strong>, que hospeda el sitio.</li>
+            </ul>
+            <p>Estos proveedores pueden procesar la información en servidores ubicados fuera de México.</p>
+
+            <h2>5. Cómo limitar el uso de tus datos</h2>
+            <p>
+              Puedes pedirnos en cualquier momento que dejemos de contactarte o que limitemos el uso de tus datos escribiendo
+              a {isEmail ? <a href={`mailto:${email}`}>{email}</a> : <strong>{email}</strong>}.
+            </p>
+
+            <h2>6. Tus derechos ARCO</h2>
+            <p>
+              Tienes derecho a acceder a tus datos, rectificarlos, cancelarlos u oponerte a su tratamiento, así como a
+              revocar tu consentimiento. Para ejercerlos envía un correo a{" "}
+              {isEmail ? <a href={`mailto:${email}`}>{email}</a> : <strong>{email}</strong>} con:
+            </p>
+            <ul>
+              <li>Tu nombre y un medio para responderte.</li>
+              <li>Una identificación oficial o, si actúas por alguien más, el documento que acredite la representación.</li>
+              <li>La descripción clara de los datos y del derecho que quieres ejercer.</li>
+              <li>Cualquier dato que nos ayude a localizar tu información.</li>
+            </ul>
+            <p>
+              Te comunicaremos nuestra respuesta en un plazo máximo de veinte días hábiles a partir de que recibamos tu
+              solicitud. Si procede, la haremos efectiva dentro de los quince días hábiles siguientes.
+            </p>
+
+            <h2>7. Cookies y almacenamiento</h2>
+            <p>
+              Este sitio no usa cookies propias ni herramientas de analítica o publicidad. Solo guarda en el almacenamiento
+              de sesión de tu navegador una marca para no repetir la animación de entrada; se borra al cerrar la pestaña.
+            </p>
+
+            <h2>8. Cambios a este aviso</h2>
+            <p>
+              Si cambiamos este aviso, publicaremos la nueva versión en esta misma página con su fecha de actualización.
+            </p>
+
+            <h2>9. Autoridad</h2>
+            <p>
+              Si consideras que tu derecho a la protección de datos fue vulnerado, puedes acudir a la Secretaría
+              Anticorrupción y Buen Gobierno, autoridad en la materia.
+            </p>
+          </div>
+        ) : (
+          <div class="prose-legal mt-12">
+            <p>
+              This notice explains how we handle the personal data you share with us through this website, under Mexico's
+              Federal Law on the Protection of Personal Data Held by Private Parties. The Spanish version of this notice
+              prevails.
+            </p>
+
+            <h2>1. Who is responsible</h2>
+            <p>
+              The controller of your data is <strong>{company.controller}</strong> ("Dinoware"), located at {company.address}.
+              For any privacy matter, write to{" "}
+              {isEmail ? <a href={`mailto:${email}`}>{email}</a> : <strong>{email}</strong>}.
+            </p>
+
+            <h2>2. What data we handle</h2>
+            <p>When you use the contact form we receive:</p>
+            <ul>
+              <li>Your name and email address.</li>
+              <li>Your company and phone number, if you choose to share them.</li>
+              <li>The services you're interested in, your project's stage and your message.</li>
+              <li>The page you wrote from.</li>
+            </ul>
+            <p>
+              When you visit the site, our hosting provider logs technical data such as your IP address and browser type to
+              run and protect the service.
+            </p>
+            <p>
+              We don't ask for sensitive personal data. Please don't include it in your message (for example health
+              information, ethnic origin or beliefs).
+            </p>
+
+            <h2>3. What we use it for</h2>
+            <p>We use your data for these purposes, which are needed to handle your request:</p>
+            <ul>
+              <li>Replying to your message.</li>
+              <li>Contacting you to set up an intro meeting about your project.</li>
+              <li>Preparing a proposal if you ask for one, and following up on it.</li>
+            </ul>
+            <p>
+              We don't use your data for advertising, newsletters or any other secondary purpose. If we ever wanted to, we
+              would ask for your consent first.
+            </p>
+
+            <h2>4. Who we share it with</h2>
+            <p>
+              We don't sell or transfer your personal data to third parties. To run the site we rely on providers that
+              process it only on our behalf and under our instructions:
+            </p>
+            <ul>
+              <li><strong>FormSubmit</strong>, which delivers contact form messages to our inbox.</li>
+              <li><strong>Cloudflare</strong>, which hosts the site.</li>
+            </ul>
+            <p>These providers may process information on servers located outside Mexico.</p>
+
+            <h2>5. How to limit the use of your data</h2>
+            <p>
+              You can ask us at any time to stop contacting you or to limit how we use your data by writing to{" "}
+              {isEmail ? <a href={`mailto:${email}`}>{email}</a> : <strong>{email}</strong>}.
+            </p>
+
+            <h2>6. Your ARCO rights</h2>
+            <p>
+              You have the right to access, rectify and cancel your data, to object to its use, and to withdraw your
+              consent. To do so, email {isEmail ? <a href={`mailto:${email}`}>{email}</a> : <strong>{email}</strong>} with:
+            </p>
+            <ul>
+              <li>Your name and a way to reply to you.</li>
+              <li>An official ID or, if acting for someone else, proof of representation.</li>
+              <li>A clear description of the data and the right you want to exercise.</li>
+              <li>Anything that helps us locate your information.</li>
+            </ul>
+            <p>
+              We will reply within twenty business days of receiving your request and, if it applies, carry it out within
+              the following fifteen business days.
+            </p>
+
+            <h2>7. Cookies and storage</h2>
+            <p>
+              This site uses no cookies of its own and no analytics or advertising tools. It only stores a flag in your
+              browser's session storage so the intro animation doesn't repeat; it's cleared when you close the tab.
+            </p>
+
+            <h2>8. Changes to this notice</h2>
+            <p>If we change this notice, we'll publish the new version on this page with its update date.</p>
+
+            <h2>9. Authority</h2>
+            <p>
+              If you believe your data protection rights have been violated, you can turn to Mexico's Secretaría
+              Anticorrupción y Buen Gobierno, the authority on the matter.
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .prose-legal {
+    color: var(--color-fog-300);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  .prose-legal :global(h2) {
+    margin-top: 3rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--color-bone-50);
+  }
+
+  .prose-legal :global(p),
+  .prose-legal :global(ul) {
+    margin-top: 1rem;
+  }
+
+  .prose-legal :global(ul) {
+    padding-left: 1.25rem;
+    list-style: square;
+  }
+
+  .prose-legal :global(li) {
+    margin-top: 0.4rem;
+  }
+
+  .prose-legal :global(li::marker) {
+    color: var(--color-teal-400);
+  }
+
+  .prose-legal :global(strong) {
+    color: var(--color-bone-100);
+    font-weight: 600;
+  }
+
+  .prose-legal :global(a) {
+    color: var(--color-teal-300);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

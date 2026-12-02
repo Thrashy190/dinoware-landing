@@ -1,0 +1,262 @@
+---
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import Layout from "@/layouts/Layout.astro";
+import { getCase } from "@/data/cases";
+import { services, type Service } from "@/data/services";
+import { getTech } from "@/data/technologies";
+import { getLocale } from "@/i18n/config";
+import { anchors, homeAnchor, paths, servicePath, servicePaths } from "@/i18n/routes";
+import { ui } from "@/i18n/ui";
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props;
+const locale = getLocale(Astro);
+const t = ui[locale];
+const index = services.findIndex((s) => s.id === service.id);
+const others = services.filter((s) => s.id !== service.id);
+const related = getCase(service.caseId);
+const techs = service.techs.map(getTech);
+
+const copy = {
+  es: {
+    home: "Inicio",
+    services: "Servicios",
+    label: "Servicio",
+    all: "Ver todos los servicios",
+    whatTitle: "Qué hacemos",
+    signalsTitle: "Cuándo nos buscan",
+    techTitle: "Tecnologías",
+    techIntro: "Las que más usamos en este servicio. Elegimos el stack según tu proyecto, no al revés.",
+    caseLabel: "Caso relacionado",
+    caseLink: "Ver todos los casos",
+    othersTitle: "Otros servicios",
+    outcome: "Resultado",
+  },
+  en: {
+    home: "Home",
+    services: "Services",
+    label: "Service",
+    all: "See all services",
+    whatTitle: "What we do",
+    signalsTitle: "When teams call us",
+    techTitle: "Technologies",
+    techIntro: "The ones we use most for this service. We pick the stack for your project, not the other way around.",
+    caseLabel: "Related case",
+    caseLink: "See all work",
+    othersTitle: "Other services",
+    outcome: "Outcome",
+  },
+}[locale];
+---
+
+<Layout
+  title={service.name[locale]}
+  description={service.summary[locale]}
+  paths={servicePaths(service.slug)}
+  preselect={service.id}
+>
+  <section class="relative isolate overflow-hidden bg-ink-950 pb-24 pt-32 lg:pb-32 lg:pt-44">
+    <div class="mx-auto grid max-w-7xl gap-12 px-5 md:px-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <div class="lg:col-span-7">
+        <nav aria-label={locale === "es" ? "Ruta" : "Breadcrumb"} data-reveal>
+          <ol class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-fog-400">
+            <li><a href={paths.home[locale]} class="hover:text-bone-50">{copy.home}</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href={homeAnchor("services", locale)} class="hover:text-bone-50">{copy.services}</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-teal-300">{service.name[locale]}</li>
+          </ol>
+        </nav>
+        <h1
+          data-split
+          data-reveal-delay="0.1"
+          class="font-display mt-8 text-5xl font-semibold leading-[1.02] text-bone-50 sm:text-6xl lg:text-[5.2rem]"
+        >
+          {service.name[locale]}
+        </h1>
+        <p data-reveal data-reveal-delay="0.3" class="mt-8 max-w-xl text-2xl font-medium leading-snug text-bone-100">
+          {service.tagline[locale]}
+        </p>
+        <p data-reveal data-reveal-delay="0.4" class="mt-5 max-w-xl text-lg leading-relaxed text-fog-300">
+          {service.intro[locale]}
+        </p>
+        <div data-reveal data-reveal-delay="0.5" class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+          <a href={`#${anchors.contact[locale]}`} class="btn btn-primary">
+            {t.ctaLong}
+            <Icon name="arrow-right-solid" class="btn-arrow h-3.5 w-3.5" />
+          </a>
+          <a href={homeAnchor("services", locale)} class="link-underline pb-1 font-medium text-bone-100">{copy.all}</a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5" data-reveal data-reveal-delay="0.2">
+        <div class="frame svc-photo-frame" style="--cut: 28px; --frame-color: var(--color-ink-700);">
+          <div class="frame-inner absolute inset-[1px] overflow-hidden" style="--cut: 28px;">
+            <Image
+              src={service.image}
+              alt={service.alt[locale]}
+              widths={[480, 800, 1024]}
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              loading="eager"
+              class="svc-photo h-full w-full object-cover"
+            />
+          </div>
+          <span class="absolute bottom-5 left-5 font-mono text-xs uppercase tracking-[0.08em] text-bone-100/80">
+            {copy.label} {String(index + 1).padStart(2, "0")} / {String(services.length).padStart(2, "0")}
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative bg-ink-900 pb-24 fracture-top lg:pb-36" aria-labelledby="what-title">
+    <div class="mx-auto grid max-w-7xl gap-12 px-5 md:px-8 lg:grid-cols-12 lg:gap-8">
+      <h2 id="what-title" data-split class="font-display text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl lg:col-span-4">
+        {copy.whatTitle}
+      </h2>
+      <ol class="grid gap-x-10 sm:grid-cols-2 lg:col-span-8" role="list">
+        {
+          service.capabilities.map((capability, i) => (
+            <li class="border-t border-ink-700 py-7" data-reveal>
+              <p class="font-mono text-xs text-teal-300">{String(i + 1).padStart(2, "0")}</p>
+              <h3 class="mt-3 text-xl font-semibold text-bone-50">{capability.title[locale]}</h3>
+              <p class="mt-3 leading-relaxed text-fog-300">{capability.body[locale]}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="relative bg-ink-950 py-28 lg:py-40" aria-labelledby="signals-title">
+    <div class="mx-auto max-w-7xl px-5 md:px-8">
+      <h2 id="signals-title" data-split class="font-display text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl">
+        {copy.signalsTitle}
+      </h2>
+      <ul class="mt-14 grid gap-4 lg:mt-20 lg:grid-cols-3" role="list">
+        {
+          service.signals.map((signal) => (
+            <li class="frame p-7 sm:p-9" style="--cut: 22px; --frame-fill: var(--color-ink-900);" data-reveal>
+              <span class="chamfer block h-3 w-3 bg-teal-400" style="--cut: 4px;" aria-hidden="true" />
+              <p class="font-display mt-8 text-2xl font-semibold leading-snug text-bone-50">{signal[locale]}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="relative bg-ink-900 pb-24 fracture-top-alt lg:pb-36" aria-labelledby="tech-title">
+    <div class="mx-auto max-w-7xl px-5 md:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
+        <h2 id="tech-title" data-split class="font-display text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl">
+          {copy.techTitle}
+        </h2>
+        <p data-reveal class="max-w-md text-lg leading-relaxed text-fog-300">{copy.techIntro}</p>
+      </div>
+      <ul class="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-16 lg:grid-cols-6" role="list">
+        {
+          techs.map((tech) => (
+            <li class="frame tech-tile flex flex-col justify-between gap-8 p-5" style="--cut: 14px; --frame-fill: var(--color-ink-850);" data-reveal>
+              <svg viewBox={`0 0 ${tech.size} ${tech.size}`} class="h-8 w-8 fill-current text-bone-100" aria-hidden="true">
+                <path d={tech.path} />
+              </svg>
+              <span class="text-sm font-medium text-bone-100">{tech.name}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="relative bg-ink-950 py-28 lg:py-36" aria-labelledby="related-title">
+    <div class="mx-auto grid max-w-7xl gap-16 px-5 md:px-8 lg:grid-cols-12 lg:gap-8">
+      {
+        related && (
+          <div class="lg:col-span-7" data-reveal>
+            <p id="related-title" class="eyebrow">{copy.caseLabel}</p>
+            <article class="frame mt-5 p-7 sm:p-10" style="--cut: 26px; --frame-fill: var(--color-ink-900);">
+              <p class="font-mono text-xs uppercase tracking-[0.08em] text-fog-400">
+                {related.sector[locale]} · {related.year}
+              </p>
+              <h3 class="font-display mt-4 text-3xl font-semibold leading-tight text-bone-50">{related.title[locale]}</h3>
+              <p class="mt-2 text-fog-300">{related.client[locale]}</p>
+              <p class="mt-6 max-w-xl leading-relaxed text-fog-300">{related.solution[locale]}</p>
+              <p class="mt-6 border-t border-ink-700 pt-5">
+                <span class="block font-mono text-xs uppercase tracking-[0.08em] text-teal-300">{copy.outcome}</span>
+                <span class="mt-2 block text-lg font-medium text-bone-50">{related.outcome[locale]}</span>
+              </p>
+              <a href={homeAnchor("work", locale)} class="link-underline mt-8 inline-block pb-0.5 text-sm font-medium text-teal-300">
+                {copy.caseLink}
+              </a>
+            </article>
+          </div>
+        )
+      }
+      <nav aria-labelledby="others-title" class="lg:col-span-4 lg:col-start-9">
+        <p id="others-title" class="eyebrow">{copy.othersTitle}</p>
+        <ul class="mt-5 border-b border-ink-700" role="list">
+          {
+            others.map((other) => (
+              <li class="border-t border-ink-700">
+                <a href={servicePath(other.slug, locale)} class="other-link group flex items-center justify-between gap-4 py-5">
+                  <span>
+                    <span class="block text-lg font-semibold text-bone-50 transition-colors group-hover:text-teal-300">{other.name[locale]}</span>
+                    <span class="mt-1 block text-sm text-fog-400">{other.short[locale]}</span>
+                  </span>
+                  <Icon name="arrow-right-solid" class="other-arrow h-3.5 w-3.5 shrink-0 text-teal-300" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .svc-photo-frame {
+    aspect-ratio: 4 / 5;
+  }
+
+  @media (max-width: 1023px) {
+    .svc-photo-frame {
+      aspect-ratio: 16 / 10;
+    }
+  }
+
+  .svc-photo {
+    filter: saturate(0.85) brightness(0.85) contrast(1.05);
+  }
+
+  .other-arrow {
+    transition: transform 0.4s var(--ease-out-expo);
+  }
+
+  .other-link:hover .other-arrow {
+    transform: translateX(4px);
+  }
+
+  @media (hover: hover) {
+    .tech-tile:hover {
+      --frame-color: var(--color-teal-500);
+    }
+  }
+</style>
+
+<script>
+  import { gsap, introReady } from "@/scripts/motion";
+
+  const photo = document.querySelector(".svc-photo");
+  const mm = gsap.matchMedia();
+  // The photo settles inside its frame as the page opens.
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    gsap.set(photo, { scale: 1.18 });
+    introReady.then(() => gsap.to(photo, { scale: 1, duration: 2, ease: "expo.out", delay: 0.2 }));
+  });
+</script>

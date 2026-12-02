@@ -1,66 +1,109 @@
 ---
 import { Icon } from "astro-icon/components";
 import Logo from "@/components/Logo.astro";
+import { services } from "@/data/services";
+import { getLocale } from "@/i18n/config";
+import { anchors, servicePath } from "@/i18n/routes";
+import { ui } from "@/i18n/ui";
+
+const locale = getLocale(Astro);
+const copy = {
+  es: {
+    eyebrow: "Consultora de software",
+    lead: "Juntos construimos",
+    accent: "la tecnología del mañana.",
+    body: "Combinamos historia, ciencia y tecnología para crear experiencias digitales con impacto real.",
+    secondary: "Explora servicios",
+    servicesLabel: "Servicios",
+  },
+  en: {
+    eyebrow: "Software consultancy",
+    lead: "Together, we build",
+    accent: "tomorrow’s tech.",
+    body: "We blend history, science, and technology to create digital experiences with real impact.",
+    secondary: "Explore services",
+    servicesLabel: "Services",
+  },
+}[locale];
 ---
 
 <section
-  id="home"
-  class="relative isolate flex min-h-[100dvh] flex-col justify-center overflow-hidden bg-ink-950 pb-16 pt-20 lg:pb-0 lg:pt-[72px]"
+  id={anchors.home[locale]}
+  class="relative isolate flex min-h-[100dvh] flex-col justify-center overflow-hidden bg-ink-950 pb-10 pt-24 lg:pt-[72px]"
 >
   <!-- 3D stage: in flow above the copy on mobile, bleeding off the right edge on desktop. -->
   <div
-    class="fossil-stage relative mx-auto h-[36vh] w-full max-w-xl sm:h-[42vh] lg:absolute lg:inset-y-0 lg:right-0 lg:my-auto lg:h-[78vh] lg:max-h-[760px] lg:w-[58vw] lg:max-w-none"
+    class="fossil-stage relative mx-auto h-[34vh] w-full max-w-xl sm:h-[40vh] lg:absolute lg:inset-y-0 lg:right-0 lg:my-auto lg:h-[78vh] lg:max-h-[760px] lg:w-[58vw] lg:max-w-none"
     data-fossil
   >
-    <Logo
-      variant="symbol"
-      class="fossil-fallback absolute inset-0 m-auto h-auto w-[80%] text-bone-100"
-      decorative
-    />
+    <Logo variant="symbol" class="fossil-fallback absolute inset-0 m-auto h-auto w-[80%] text-bone-100" decorative />
     <canvas class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
   </div>
 
   <div class="relative z-10 mx-auto w-full max-w-7xl px-5 md:px-8">
-    <div class="max-w-[38rem]">
+    <div class="max-w-[40rem]">
+      <p class="eyebrow" data-reveal>{copy.eyebrow}</p>
       <h1
         data-split
-        data-reveal-delay="0.15"
-        class="font-display text-[2.55rem] font-semibold leading-[1.04] text-bone-50 sm:text-6xl lg:text-[4.1rem] xl:text-[4.6rem]"
+        data-reveal-delay="0.1"
+        class="font-display mt-5 text-[2.45rem] font-semibold leading-[1.04] text-bone-50 sm:text-6xl lg:text-[4rem] xl:text-[4.5rem]"
       >
-        Together, we build <span class="text-teal-400">tomorrow’s tech.</span>
+        {copy.lead} <span class="text-teal-400">{copy.accent}</span>
       </h1>
-      <p
-        data-reveal
-        data-reveal-delay="0.45"
-        class="mt-6 max-w-[30rem] text-lg leading-relaxed text-fog-300 lg:mt-8"
-      >
-        We blend history, science, and technology to create digital experiences
-        with real impact.
+      <p data-reveal data-reveal-delay="0.4" class="mt-6 max-w-[30rem] text-lg leading-relaxed text-fog-300 lg:mt-8">
+        {copy.body}
       </p>
-      <div
-        data-reveal
-        data-reveal-delay="0.6"
-        class="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5 lg:mt-11"
-      >
-        <a href="/#contact" class="btn btn-primary">
-          Start your project
+      <div data-reveal data-reveal-delay="0.55" class="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5 lg:mt-11">
+        <a href={`#${anchors.contact[locale]}`} class="btn btn-primary">
+          {ui[locale].ctaLong}
           <Icon name="arrow-right-solid" class="btn-arrow h-3.5 w-3.5" />
         </a>
-        <a href="/#services" class="link-underline pb-1 font-medium text-bone-100">
-          Explore services
+        <a href={`#${anchors.services[locale]}`} class="link-underline pb-1 font-medium text-bone-100">
+          {copy.secondary}
         </a>
       </div>
     </div>
   </div>
+
+  <!-- What we do, stated above the fold. -->
+  <nav
+    aria-label={copy.servicesLabel}
+    class="relative z-10 mx-auto mt-14 w-full max-w-7xl px-5 md:px-8 lg:mt-20"
+    data-reveal
+    data-reveal-delay="0.7"
+  >
+    <ul class="flex flex-wrap gap-x-6 gap-y-2 border-t border-ink-700 pt-5 text-sm text-fog-400">
+      {
+        services.map((service, index) => (
+          <li>
+            <a href={servicePath(service.slug, locale)} class="group inline-flex items-baseline gap-2 transition-colors hover:text-bone-50">
+              <span class="font-mono text-[0.7rem] text-teal-300/80">{String(index + 1).padStart(2, "0")}</span>
+              {service.name[locale]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 </section>
 
 <script>
+  import { SCENE_READY } from "@/scripts/intro";
   import { supportsWebGL } from "@/scripts/three/webgl";
 
   const stage = document.querySelector<HTMLElement>("[data-fossil]");
+  // The flag covers the case where this runs before the intro listens.
+  const ready = () => {
+    document.documentElement.dataset.sceneReady = "true";
+    window.dispatchEvent(new Event(SCENE_READY));
+  };
+
   if (stage && supportsWebGL()) {
     import("@/scripts/three/fossil")
       .then(({ mountFossil }) => mountFossil(stage))
-      .catch((error) => console.error("Fossil scene failed to load", error));
+      .catch((error) => console.error("Fossil scene failed to load", error))
+      .finally(ready);
+  } else {
+    ready();
   }
 </script>

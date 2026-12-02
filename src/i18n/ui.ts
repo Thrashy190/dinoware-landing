@@ -1,0 +1,63 @@
+import type { Localized } from "./config";
+
+/** Strings shared by more than one component. Section copy lives with its section. */
+export const ui = {
+  es: {
+    siteDescription:
+      "Dinoware es una consultora de software. Diseñamos y construimos software a la medida, apps, nube, datos, IoT e IA para empresas que quieren evolucionar.",
+    siteTagline: "Software confiable y moderno para empresas que quieren evolucionar.",
+    titleSuffix: "Consultora de software",
+    skip: "Saltar al contenido",
+    homeLabel: "Dinoware, ir al inicio",
+    cta: "Inicia un proyecto",
+    ctaLong: "Inicia tu proyecto",
+    nav: {
+      services: "Servicios",
+      process: "Proceso",
+      work: "Casos",
+      about: "Nosotros",
+      faq: "Preguntas",
+    },
+    menuOpen: "Abrir menú",
+    menuClose: "Cerrar menú",
+    allServices: "Todos los servicios",
+    notSure: "¿No sabes cuál necesitas?",
+    notSureLink: "Cuéntanos tu idea",
+    languageLabel: "Idioma",
+    switchTo: "Ver en inglés",
+    loader: "Cargando",
+    privacy: "Aviso de privacidad",
+    rights: "Todos los derechos reservados.",
+    footerNav: "Navegación",
+    footerServices: "Servicios",
+  },
+  en: {
+    siteDescription:
+      "Dinoware is a software consultancy. We design and build custom software, apps, cloud, data, IoT and AI for companies ready to evolve.",
+    siteTagline: "Reliable, modern software for companies ready to evolve.",
+    titleSuffix: "Software consultancy",
+    skip: "Skip to content",
+    homeLabel: "Dinoware, back to home",
+    cta: "Start a project",
+    ctaLong: "Start your project",
+    nav: {
+      services: "Services",
+      process: "Process",
+      work: "Work",
+      about: "About",
+      faq: "FAQ",
+    },
+    menuOpen: "Open menu",
+    menuClose: "Close menu",
+    allServices: "All services",
+    notSure: "Not sure which one you need?",
+    notSureLink: "Tell us your idea",
+    languageLabel: "Language",
+    switchTo: "Ver en español",
+    loader: "Loading",
+    privacy: "Privacy notice",
+    rights: "All rights reserved.",
+    footerNav: "Navigation",
+    footerServices: "Services",
+  },
+} satisfies Localized<Record<string, unknown>>;

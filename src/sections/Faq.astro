@@ -1,8 +1,13 @@
 ---
 import { faqItems } from "@/data/faq";
+import { getLocale } from "@/i18n/config";
+import { anchors } from "@/i18n/routes";
+
+const locale = getLocale(Astro);
+const title = { es: "Respuestas antes de empezar", en: "Answers before we start" }[locale];
 ---
 
-<section class="relative bg-ink-950 py-28 lg:py-40" aria-labelledby="faq-title">
+<section id={anchors.faq[locale]} class="relative bg-ink-950 py-28 lg:py-40" aria-labelledby="faq-title">
   <div class="mx-auto grid max-w-7xl gap-12 px-5 md:px-8 lg:grid-cols-12 lg:gap-8">
     <div class="lg:col-span-5">
       <h2
@@ -10,7 +15,7 @@ import { faqItems } from "@/data/faq";
         data-split
         class="font-display text-[2.1rem] font-semibold leading-[1.08] text-bone-50 sm:text-5xl lg:sticky lg:top-32 lg:max-w-[12ch] lg:text-[3.1rem]"
       >
-        Unleashing answers in the tech Jurassic era
+        {title}
       </h2>
     </div>
 
@@ -20,7 +25,7 @@ import { faqItems } from "@/data/faq";
           <details name="faq" class="faq-item group border-b border-ink-700" data-reveal>
             <summary class="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-left lg:py-7 [&::-webkit-details-marker]:hidden">
               <span class="text-lg font-semibold leading-snug text-bone-50 transition-colors group-hover:text-teal-300 group-open:text-teal-300 sm:text-xl">
-                {item.question}
+                {item.question[locale]}
               </span>
               <span class="faq-icon relative mt-1.5 h-4 w-4 shrink-0" aria-hidden="true">
                 <span class="absolute left-0 top-1/2 h-[2px] w-4 -translate-y-1/2 bg-teal-400" />
@@ -29,7 +34,7 @@ import { faqItems } from "@/data/faq";
             </summary>
             <div class="faq-answer overflow-hidden">
               <p class="max-w-[60ch] pb-7 pr-10 text-[1.05rem] leading-relaxed text-fog-300">
-                {item.answer}
+                {item.answer[locale]}
               </p>
             </div>
           </details>

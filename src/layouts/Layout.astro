@@ -4,22 +4,34 @@ import "lenis/dist/lenis.css";
 import "@/styles/global.css";
 
 import Header from "@/components/Header.astro";
+import Loader from "@/components/Loader.astro";
 import Contact from "@/sections/Contact.astro";
 import Footer from "@/sections/Footer.astro";
 import { site } from "@/data/site";
+import type { ServiceId } from "@/data/services";
+import { getLocale, htmlLang, locales, ogLocale, type Localized } from "@/i18n/config";
+import { ui } from "@/i18n/ui";
 
 interface Props {
   title?: string;
   description?: string;
+  /** This page in every language; drives the language switch and hreflang. */
+  paths: Localized;
+  /** Service ticked by default in the contact form. */
+  preselect?: ServiceId;
+  /** Pages like the privacy notice end without the contact block. */
+  contact?: boolean;
 }
 
-const { title, description = site.description } = Astro.props;
-const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | Software consultancy`;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const locale = getLocale(Astro);
+const t = ui[locale];
+const { title, description = t.siteDescription, paths, preselect, contact = true } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${t.titleSuffix}`;
+const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={htmlLang[locale]}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -27,52 +39,51 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <meta name="description" content={description} />
     <meta name="theme-color" content="#091316" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="canonical" href={absolute(paths[locale])} />
+    {locales.map((l) => <link rel="alternate" hreflang={htmlLang[l]} href={absolute(paths[l])} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(paths.es)} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={ogLocale[locale]} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={absolute(paths[locale])} />
     <meta name="generator" content={Astro.generator} />
     <script is:inline>
       // Hide reveal targets only when JS runs; if the motion bundle never
       // reports ready, show everything again after 3s.
-      document.documentElement.classList.add("js");
-      setTimeout(function () {
-        if (!document.documentElement.classList.contains("motion-ready")) {
-          document.documentElement.classList.remove("js");
-        }
-      }, 3000);
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js");
+        // The intro screen plays once per visit, never with reduced motion.
+        try {
+          var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (!reduce && !sessionStorage.getItem("dw-intro")) root.classList.add("is-loading");
+        } catch (error) {}
+        setTimeout(function () {
+          if (!root.classList.contains("motion-ready")) root.classList.remove("js", "is-loading");
+        }, 3000);
+        // Hard cap: nobody waits on the intro for more than 6s.
+        setTimeout(function () {
+          root.classList.remove("is-loading");
+        }, 6000);
+      })();
     </script>
   </head>
   <body class="bg-ink-950 text-bone-100 overflow-x-clip">
+    <Loader />
+
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:bg-teal-500 focus:px-4 focus:py-2 focus:text-ink-950"
     >
-      Skip to content
+      {t.skip}
     </a>
 
-    <!-- Brand duotone: shadows map to ink, highlights to light teal. -->
-    <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
-      <filter id="duotone-ink-teal" color-interpolation-filters="sRGB">
-        <feColorMatrix
-          type="matrix"
-          values="0.2126 0.7152 0.0722 0 0
-                  0.2126 0.7152 0.0722 0 0
-                  0.2126 0.7152 0.0722 0 0
-                  0 0 0 1 0"
-        ></feColorMatrix>
-        <feComponentTransfer>
-          <feFuncR type="table" tableValues="0.035 0.08 0.42"></feFuncR>
-          <feFuncG type="table" tableValues="0.075 0.25 0.88"></feFuncG>
-          <feFuncB type="table" tableValues="0.086 0.25 0.82"></feFuncB>
-        </feComponentTransfer>
-      </filter>
-    </svg>
-
-    <Header />
+    <Header paths={paths} hasContact={contact} />
     <main id="main">
       <slot />
-      <Contact />
+      {contact && <Contact preselect={preselect} />}
     </main>
     <Footer />
 

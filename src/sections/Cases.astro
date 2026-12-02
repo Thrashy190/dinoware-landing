@@ -1,0 +1,125 @@
+---
+import { cases } from "@/data/cases";
+import { getService } from "@/data/services";
+import { getLocale } from "@/i18n/config";
+import { anchors, servicePath } from "@/i18n/routes";
+
+const locale = getLocale(Astro);
+const copy = {
+  es: {
+    title: "Trabajo seleccionado",
+    intro: "Así se ve un proyecto con nosotros: el reto, lo que construimos y lo que cambió.",
+    problem: "Reto",
+    solution: "Solución",
+    outcome: "Resultado",
+    stack: "Stack",
+  },
+  en: {
+    title: "Selected work",
+    intro: "What a project with us looks like: the challenge, what we built and what changed.",
+    problem: "Challenge",
+    solution: "Solution",
+    outcome: "Outcome",
+    stack: "Stack",
+  },
+}[locale];
+---
+
+<!-- Cases come from src/data/cases.ts, which is placeholder content for now. -->
+<section
+  id={anchors.work[locale]}
+  class="relative bg-ink-900 pb-24 fracture-top-alt lg:pb-36"
+  aria-labelledby="work-title"
+>
+  <div class="mx-auto max-w-7xl px-5 md:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
+      <h2
+        id="work-title"
+        data-split
+        class="font-display text-4xl font-semibold leading-[1.05] text-bone-50 sm:text-5xl lg:text-6xl"
+      >
+        {copy.title}
+      </h2>
+      <p data-reveal class="max-w-md text-lg leading-relaxed text-fog-300">{copy.intro}</p>
+    </div>
+
+    <ol class="mt-14 border-b border-ink-700 lg:mt-20" role="list">
+      {
+        cases.map((item, index) => (
+          <li class="case-row group relative border-t border-ink-700" data-reveal>
+            <article class="grid gap-6 py-10 lg:grid-cols-12 lg:gap-8 lg:py-12">
+              <div class="lg:col-span-4">
+                <p class="flex items-baseline gap-4 font-mono text-xs uppercase tracking-[0.08em] text-fog-400">
+                  <span class="text-teal-300">{String(index + 1).padStart(2, "0")}</span>
+                  {item.sector[locale]} · {item.year}
+                </p>
+                <h3 class="font-display mt-4 text-2xl font-semibold leading-tight text-bone-50 lg:text-[1.9rem]">
+                  {item.title[locale]}
+                </h3>
+                <p class="mt-2 text-fog-300">{item.client[locale]}</p>
+                <ul class="mt-5 flex flex-wrap gap-2" role="list">
+                  {item.services.map((id) => {
+                    const service = getService(id);
+                    return (
+                      <li>
+                        <a
+                          href={servicePath(service.slug, locale)}
+                          class="chamfer inline-flex h-8 items-center bg-ink-800 px-3 text-xs font-medium text-bone-100 transition-colors hover:bg-teal-900 hover:text-teal-300"
+                          style="--cut: 6px;"
+                        >
+                          {service.name[locale]}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <dl class="grid gap-6 sm:grid-cols-2 lg:col-span-5 lg:gap-8">
+                <div>
+                  <dt class="font-mono text-xs uppercase tracking-[0.08em] text-fog-400">{copy.problem}</dt>
+                  <dd class="mt-2 leading-relaxed text-fog-300">{item.problem[locale]}</dd>
+                </div>
+                <div>
+                  <dt class="font-mono text-xs uppercase tracking-[0.08em] text-fog-400">{copy.solution}</dt>
+                  <dd class="mt-2 leading-relaxed text-fog-300">{item.solution[locale]}</dd>
+                </div>
+              </dl>
+
+              <div class="lg:col-span-3">
+                <p class="font-mono text-xs uppercase tracking-[0.08em] text-teal-300">{copy.outcome}</p>
+                <p class="mt-2 text-lg font-medium leading-snug text-bone-50">{item.outcome[locale]}</p>
+                <p class="mt-5 font-mono text-xs leading-relaxed text-fog-400">
+                  <span class="sr-only">{copy.stack}: </span>
+                  {item.techs.join(" · ")}
+                </p>
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  /* A teal edge slides in on the row under the pointer. */
+  .case-row::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -1px;
+    height: 1px;
+    width: 100%;
+    background-color: var(--color-teal-400);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.7s var(--ease-out-expo);
+  }
+
+  @media (hover: hover) {
+    .case-row:hover::before {
+      transform: scaleX(1);
+    }
+  }
+</style>

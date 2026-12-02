@@ -3,8 +3,13 @@
  *
  * The traced symbol is split twice: by its own cracks (the subpaths of the
  * logo) and by a seeded Voronoi diagram, so every shard is a real piece of
- * the logo. Shards fly in and assemble on load; scrolling out of the hero
- * pulls them apart into an exploded view.
+ * the logo.
+ *
+ * Intro: the fossil first exists only as a wireframe, the drawing. A
+ * scanning plane sweeps from tail to horns and turns what it passes into
+ * solid bone, like a specimen being digitised. Scrolling out of the hero
+ * pulls the shards apart into an exploded view, with the edges drawn back
+ * in so it reads as an engineering diagram.
  */
 import * as THREE from "three";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
@@ -14,7 +19,7 @@ import polygonClipping, {
   type Ring,
 } from "polygon-clipping";
 import { SYMBOL_PATH, SYMBOL_VIEWBOX } from "@/brand/marks";
-import { gsap, reducedMotion, ScrollTrigger } from "../motion";
+import { gsap, introReady, reducedMotion, ScrollTrigger } from "../motion";
 import {
   createRenderer,
   fitDistance,
@@ -30,6 +35,8 @@ const SEED_COUNT = 34;
 const BASE_ROTATION = { x: 0.1, y: -0.42 };
 
 const COLORS = {
+  wire: "#5cdccb",
+  scan: "#22c4b2",
   face: "#dfe9e7",
   side: "#02ad9e",
   sideEmissive: "#06746b",
@@ -42,12 +49,26 @@ const COLORS = {
 interface Shard {
   mesh: THREE.Mesh;
   home: THREE.Vector3;
-  /** Offset and spin while scattered before assembly. */
-  scatter: { position: THREE.Vector3; rotation: THREE.Euler };
   /** Offset and spin at full explosion. */
   burst: { position: THREE.Vector3; rotation: THREE.Euler };
-  /** 0 = scattered, 1 = assembled. Tweened by GSAP. */
-  assembled: number;
+}
+
+/** A soft vertical band, bright in the middle, for the scanning sheet. */
+function scanTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 8;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  const gradient = ctx.createLinearGradient(0, 0, 0, 256);
+  gradient.addColorStop(0, "rgba(34, 196, 178, 0)");
+  gradient.addColorStop(0.18, "rgba(34, 196, 178, 0.55)");
+  gradient.addColorStop(0.82, "rgba(34, 196, 178, 0.55)");
+  gradient.addColorStop(1, "rgba(34, 196, 178, 0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 8, 256);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
 }
 
 function mulberry32(seed: number) {
@@ -218,6 +239,7 @@ export function mountFossil(stage: HTMLElement) {
   if (!canvas || !hero) return;
 
   const renderer = createRenderer(canvas);
+  renderer.localClippingEnabled = true;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   const still = reducedMotion.matches;
@@ -230,11 +252,19 @@ export function mountFossil(stage: HTMLElement) {
   rim.position.set(7, -1, -5);
   scene.add(rim);
 
+  // Clipping planes live in the fossil's own space and are copied to world
+  // space every frame, so the scan follows the model as it turns.
+  const solidLocal = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+  const wireLocal = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+  const solidPlane = new THREE.Plane();
+  const wirePlane = new THREE.Plane();
+
   const faceMaterial = new THREE.MeshStandardMaterial({
     color: COLORS.face,
     roughness: 0.82,
     metalness: 0.04,
     flatShading: true,
+    clippingPlanes: still ? [] : [solidPlane],
   });
   const sideMaterial = new THREE.MeshStandardMaterial({
     color: COLORS.side,
@@ -243,6 +273,14 @@ export function mountFossil(stage: HTMLElement) {
     roughness: 0.45,
     metalness: 0.15,
     flatShading: true,
+    clippingPlanes: still ? [] : [solidPlane],
+  });
+  const wireMaterial = new THREE.LineBasicMaterial({
+    color: COLORS.wire,
+    transparent: true,
+    opacity: still ? 0 : 0.9,
+    depthWrite: false,
+    clippingPlanes: still ? [] : [wirePlane],
   });
 
   const fossil = new THREE.Group();
@@ -251,10 +289,16 @@ export function mountFossil(stage: HTMLElement) {
 
   const random = mulberry32(1254);
   const shards: Shard[] = [];
+  let minX = Infinity;
+  let maxX = -Infinity;
 
   for (const [outer, ...holes] of shatter(symbolPolygons(), random)) {
     if (outer.length < 4) continue;
     const [cx, cy] = centroid(outer);
+    outer.forEach(([x]) => {
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+    });
     const local = (ring: Ring) =>
       ring.slice(0, -1).map(([x, y]) => new THREE.Vector2(x - cx, y - cy));
 
@@ -269,25 +313,13 @@ export function mountFossil(stage: HTMLElement) {
     geometry.translate(0, 0, -DEPTH / 2);
     const mesh = new THREE.Mesh(geometry, [faceMaterial, sideMaterial]);
     mesh.position.set(cx, cy, 0);
+    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 25), wireMaterial));
     fossil.add(mesh);
 
     const outward = new THREE.Vector2(cx, cy + 0.4).normalize();
-    const spread = 3 + random() * 4;
     shards.push({
       mesh,
       home: new THREE.Vector3(cx, cy, 0),
-      scatter: {
-        position: new THREE.Vector3(
-          outward.x * spread,
-          outward.y * spread + 1.5,
-          -6 + random() * 9,
-        ),
-        rotation: new THREE.Euler(
-          (random() - 0.5) * 4,
-          (random() - 0.5) * 4,
-          (random() - 0.5) * 3,
-        ),
-      },
       burst: {
         position: new THREE.Vector3(
           outward.x * (0.4 + random() * 1.1),
@@ -300,28 +332,63 @@ export function mountFossil(stage: HTMLElement) {
           (random() - 0.5) * 0.8,
         ),
       },
-      assembled: still ? 1 : 0,
     });
   }
 
-  const state = { burst: 0, tiltX: 0, tiltY: 0 };
+  // The scanning sheet: a translucent plane across the model's depth plus
+  // a bright line where it cuts the front face.
+  const scanner = new THREE.Group();
+  const sheetMaterial = new THREE.MeshBasicMaterial({
+    map: scanTexture(),
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 4.6), sheetMaterial);
+  sheet.rotation.y = Math.PI / 2;
+  const edgeMaterial = new THREE.MeshBasicMaterial({
+    color: COLORS.scan,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(0.025, 4.1, 0.025), edgeMaterial);
+  edge.position.z = DEPTH / 2 + 0.02;
+  scanner.add(sheet, edge);
+  fossil.add(scanner);
+
+  const state = { burst: 0, tiltX: 0, tiltY: 0, scan: still ? 1 : 0, wire: still ? 0 : 1, glow: 0, turn: 0 };
+  const scanStart = minX - 0.35;
+  const scanEnd = maxX + 0.35;
   const tmp = new THREE.Vector3();
 
   function layout() {
     for (const shard of shards) {
-      const away = 1 - shard.assembled;
-      tmp
-        .copy(shard.home)
-        .addScaledVector(shard.scatter.position, away)
-        .addScaledVector(shard.burst.position, state.burst);
+      tmp.copy(shard.home).addScaledVector(shard.burst.position, state.burst);
       shard.mesh.position.copy(tmp);
       shard.mesh.rotation.set(
-        shard.scatter.rotation.x * away + shard.burst.rotation.x * state.burst,
-        shard.scatter.rotation.y * away + shard.burst.rotation.y * state.burst,
-        shard.scatter.rotation.z * away + shard.burst.rotation.z * state.burst,
+        shard.burst.rotation.x * state.burst,
+        shard.burst.rotation.y * state.burst,
+        shard.burst.rotation.z * state.burst,
       );
-      shard.mesh.scale.setScalar(0.35 + 0.65 * shard.assembled);
     }
+
+    const x = THREE.MathUtils.lerp(scanStart, scanEnd, state.scan);
+    scanner.position.x = x;
+    sheetMaterial.opacity = 0.5 * state.glow;
+    edgeMaterial.opacity = state.glow;
+
+    // Edges: the drawing before the scan, and again as the model comes apart.
+    wireMaterial.opacity = Math.max(0.9 * state.wire, 0.55 * state.burst);
+
+    fossil.updateMatrixWorld();
+    solidLocal.constant = x;
+    wireLocal.constant = -x + 0.12;
+    solidPlane.copy(solidLocal).applyMatrix4(fossil.matrixWorld);
+    wirePlane.copy(wireLocal).applyMatrix4(fossil.matrixWorld);
   }
 
   function render() {
@@ -347,14 +414,23 @@ export function mountFossil(stage: HTMLElement) {
 
   trackPointer();
 
-  // Assemble from tail to horns, like a specimen being mounted.
-  const sorted = [...shards].sort((a, b) => a.home.x - b.home.x);
-  gsap.to(sorted, {
-    assembled: 1,
-    duration: 2.1,
-    ease: "expo.out",
-    delay: 0.2,
-    stagger: { each: 0.028, from: "start" },
+  introReady.then(() => {
+    gsap
+      .timeline({
+        delay: 0.25,
+        onComplete: () => {
+          // Done scanning: stop clipping and let the edges belong to scroll.
+          faceMaterial.clippingPlanes = [];
+          sideMaterial.clippingPlanes = [];
+          wireMaterial.clippingPlanes = [];
+          faceMaterial.needsUpdate = sideMaterial.needsUpdate = wireMaterial.needsUpdate = true;
+        },
+      })
+      .to(state, { glow: 1, duration: 0.3, ease: "power1.out" })
+      .to(state, { scan: 1, duration: 2.6, ease: "power2.inOut" }, 0)
+      .to(state, { turn: 1, duration: 3.2, ease: "expo.out" }, 0)
+      .to(state, { glow: 0, duration: 0.4, ease: "power1.in" }, 2.3)
+      .to(state, { wire: 0, duration: 0.8, ease: "power2.out" }, 2.4);
   });
 
   ScrollTrigger.create({
@@ -370,7 +446,9 @@ export function mountFossil(stage: HTMLElement) {
   tickWhileVisible(stage, (time) => {
     state.tiltY += (pointer.x * 0.26 - state.tiltY) * 0.05;
     state.tiltX += (pointer.y * 0.12 - state.tiltX) * 0.05;
-    fossil.rotation.y = BASE_ROTATION.y + state.tiltY + state.burst * 0.55;
+    // The model swings in a little while it is being scanned.
+    const swing = (1 - state.turn) * -0.5;
+    fossil.rotation.y = BASE_ROTATION.y + swing + state.tiltY + state.burst * 0.55;
     fossil.rotation.x = BASE_ROTATION.x + state.tiltX;
     fossil.position.y = Math.sin(time * 0.7) * 0.06;
     layout();

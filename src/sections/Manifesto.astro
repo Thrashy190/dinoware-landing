@@ -1,10 +1,20 @@
-<section class="relative bg-ink-950 py-32 lg:py-52" aria-label="Manifesto">
+---
+import { getLocale } from "@/i18n/config";
+
+const locale = getLocale(Astro);
+const copy = {
+  es: { lead: "No solo construimos software.", accent: "Diseñamos la evolución.", label: "Manifiesto" },
+  en: { lead: "We don’t just build software.", accent: "We engineer evolution.", label: "Manifesto" },
+}[locale];
+---
+
+<section class="relative bg-ink-950 py-32 lg:py-52" aria-label={copy.label}>
   <div class="mx-auto max-w-7xl px-5 md:px-8">
     <p
       data-manifesto
       class="font-display max-w-[19ch] text-[clamp(2.4rem,6.4vw,6.2rem)] font-semibold leading-[1.02] text-bone-50"
     >
-      We don’t just build software. <span class="text-teal-400">We engineer evolution.</span>
+      {copy.lead} <span class="text-teal-400">{copy.accent}</span>
     </p>
   </div>
 </section>

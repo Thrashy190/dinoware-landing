@@ -1,23 +1,63 @@
 ---
 import Logo from "@/components/Logo.astro";
+import { getLocale } from "@/i18n/config";
 
-const pillars = [
-  {
-    title: "Our mission",
-    body: "Drive digital evolution by creating innovative, efficient, and human-centered software that addresses real-world challenges and empowers organizations to thrive in a fast-paced world.",
+const locale = getLocale(Astro);
+const copy = {
+  es: {
+    title: "Nosotros",
+    lead: "Conoce la esencia de Dinoware: la fuerza del Jurásico unida a la tecnología de punta.",
+    who: "Quiénes somos",
+    whoBody:
+      "En Dinoware unimos el espíritu de la innovación con la fuerza de la era jurásica. Somos un equipo de estrategas, diseñadores e ingenieros comprometidos con construir soluciones digitales que convierten a las empresas en líderes de su evolución.",
+    pillars: [
+      {
+        title: "Nuestra misión",
+        body: "Impulsar la evolución digital creando software innovador, eficiente y centrado en las personas, que resuelva retos reales y ayude a las organizaciones a crecer en un mundo que se mueve rápido.",
+      },
+      {
+        title: "Nuestra visión",
+        body: "Ser pioneros en innovación tecnológica con soluciones digitales que no solo resuelvan problemas, sino que inspiren la siguiente etapa de transformación.",
+      },
+    ],
+    objectivesTitle: "Nuestros objetivos",
+    objectives: [
+      "Construir experiencias digitales escalables, sostenibles y centradas en el usuario.",
+      "Reducir los tiempos de desarrollo sin sacrificar calidad.",
+      "Usar herramientas modernas e innovadoras como parte de nuestro stack.",
+      "Formar relaciones duraderas y de confianza con cada cliente.",
+    ],
+    closingLead: "No solo construimos software.",
+    closingAccent: "Diseñamos la evolución.",
   },
-  {
-    title: "Our vision",
-    body: "To become pioneers in tech innovation by delivering meaningful digital solutions that not only solve problems but inspire the next era of transformation.",
+  en: {
+    title: "About us",
+    lead: "Discover the essence of Dinoware: a fusion of Jurassic strength and cutting-edge technology.",
+    who: "Who we are",
+    whoBody:
+      "At Dinoware, we merge the spirit of innovation with the strength of the Jurassic era. We are a team of tech strategists, designers, and engineers committed to building digital solutions that transform businesses into evolutionary leaders.",
+    pillars: [
+      {
+        title: "Our mission",
+        body: "Drive digital evolution by creating innovative, efficient, and human-centered software that addresses real-world challenges and empowers organizations to thrive in a fast-paced world.",
+      },
+      {
+        title: "Our vision",
+        body: "To become pioneers in tech innovation by delivering meaningful digital solutions that not only solve problems but inspire the next era of transformation.",
+      },
+    ],
+    objectivesTitle: "Our objectives",
+    objectives: [
+      "Build scalable, sustainable, and user-focused digital experiences.",
+      "Reduce development time without compromising quality.",
+      "Use modern, innovative tools as part of our tech stack.",
+      "Establish long-lasting, trust-based relationships with each client.",
+    ],
+    closingLead: "We’re not just building software.",
+    closingAccent: "We’re engineering evolution.",
   },
-];
-
-const objectives = [
-  "Build scalable, sustainable, and user-focused digital experiences.",
-  "Reduce development time without compromising quality.",
-  "Leverage modern, innovative tools as part of our tech stack.",
-  "Establish long-lasting, trust-based relationships with each client.",
-];
+}[locale];
+const { pillars, objectives } = copy;
 ---
 
 <section class="relative isolate overflow-hidden bg-ink-950 pb-32 pt-36 lg:pb-44 lg:pt-48">
@@ -31,11 +71,10 @@ const objectives = [
       data-split
       class="font-display text-5xl font-semibold leading-none text-bone-50 sm:text-7xl lg:text-8xl"
     >
-      About us
+      {copy.title}
     </h1>
     <p data-reveal data-reveal-delay="0.3" class="mt-8 max-w-xl text-xl leading-relaxed text-fog-300">
-      Discover the essence of Dinoware: a fusion of Jurassic strength and
-      cutting-edge technology.
+      {copy.lead}
     </p>
   </div>
 </section>
@@ -44,16 +83,13 @@ const objectives = [
   <div class="mx-auto max-w-7xl px-5 md:px-8">
     <div class="grid gap-8 lg:grid-cols-12">
       <h2 id="who-title" class="font-display text-2xl font-semibold text-teal-400 lg:col-span-4">
-        Who we are
+        {copy.who}
       </h2>
       <p
         data-split
         class="text-2xl font-medium leading-snug text-bone-50 sm:text-3xl lg:col-span-8 lg:text-[2.1rem]"
       >
-        At Dinoware, we merge the spirit of innovation with the strength of the
-        Jurassic era. We are a team of tech strategists, designers, and engineers
-        committed to building digital solutions that transform businesses into
-        evolutionary leaders.
+        {copy.whoBody}
       </p>
     </div>
 
@@ -70,7 +106,7 @@ const objectives = [
 
     <div class="mt-24 grid gap-10 lg:mt-32 lg:grid-cols-12">
       <h2 class="font-display text-2xl font-semibold text-teal-400 lg:col-span-4">
-        Our objectives
+        {copy.objectivesTitle}
       </h2>
       <ul class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8" role="list">
         {
@@ -88,7 +124,7 @@ const objectives = [
       data-split
       class="font-display mt-28 max-w-[22ch] text-[clamp(2rem,4.6vw,4.2rem)] font-semibold leading-[1.05] text-bone-50 lg:mt-40"
     >
-      We’re not just building software. <span class="text-teal-400">We’re engineering evolution.</span>
+      {copy.closingLead} <span class="text-teal-400">{copy.closingAccent}</span>
     </p>
   </div>
 </section>
