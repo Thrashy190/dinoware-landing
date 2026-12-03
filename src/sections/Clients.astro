@@ -1,0 +1,141 @@
+---
+import { clientLogoHref, clients, logoWidth } from "@/data/clients";
+import { getLocale } from "@/i18n/config";
+
+const locale = getLocale(Astro);
+const copy = {
+  es: { title: "Confían en nosotros" },
+  en: { title: "Trusted by" },
+}[locale];
+
+/**
+ * The track holds two identical halves and slides by exactly one half, so
+ * the loop has no seam. Each half repeats the list so it stays wider than
+ * the visible strip. Only the first pass is announced to screen readers.
+ */
+const REPEAT = 2;
+const items = Array.from({ length: clients.length * REPEAT * 2 }, (_, index) => ({
+  logo: clients[index % clients.length],
+  clone: index >= clients.length,
+}));
+---
+
+<section class="clients relative bg-ink-950 pt-8 lg:pt-12" aria-labelledby="clients-title">
+  <div class="mx-auto max-w-7xl px-5 md:px-8 lg:flex lg:items-center lg:gap-12">
+    <h2 id="clients-title" class="eyebrow shrink-0 lg:w-36" data-reveal>{copy.title}</h2>
+
+    <div class="marquee -mx-5 mt-7 md:-mx-8 lg:mx-0 lg:mt-0 lg:min-w-0 lg:flex-1" data-reveal data-marquee>
+      <ul class="marquee-track" role="list">
+        {
+          items.map(({ logo, clone }) => (
+            <li class="marquee-item" data-clone={clone ? "" : undefined} aria-hidden={clone ? "true" : undefined}>
+              {/* No viewBox here: the symbol's own viewBox (which can start
+                  off the origin) maps the logo into this box. */}
+              <svg
+                style={`height: calc(${logo.height}rem * var(--logo-scale)); width: calc(${logoWidth(logo).toFixed(3)}rem * var(--logo-scale));`}
+                class="block fill-current"
+                role={clone ? undefined : "img"}
+                aria-label={clone ? undefined : logo.name}
+                focusable="false"
+              >
+                <use href={clientLogoHref(logo.id)} />
+              </svg>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Services starts with a fracture edge that rises into this section;
+     the bottom padding keeps the logos clear of it. */
+  .clients {
+    padding-bottom: calc(clamp(28px, 4.5vw, 72px) + 4.5rem);
+  }
+
+  .marquee {
+    overflow: hidden;
+    /* Logos fade in and out at the edges instead of being cut. */
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  /* Heights in src/data/clients.ts set each logo's weight against the
+     others; --logo-scale sizes the whole set at once. */
+  .marquee-track {
+    --logo-scale: 1.3;
+    --gap: 4rem;
+    display: flex;
+    align-items: center;
+    width: max-content;
+    min-height: 5rem;
+  }
+
+  /* Spacing sits inside each item (not a flex gap) so both halves are the
+     same width and -50% lands exactly on the start of the second one. */
+  .marquee-item {
+    flex-shrink: 0;
+    padding-right: var(--gap);
+    color: var(--color-fog-400);
+    transition: color 0.4s var(--ease-out-expo);
+  }
+
+  .marquee-item:hover {
+    color: var(--color-bone-50);
+  }
+
+  @media (min-width: 1024px) {
+    .marquee-track {
+      --logo-scale: 1.6;
+      --gap: 6rem;
+      min-height: 6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee-track {
+      animation: marquee 64s linear infinite;
+    }
+
+    .marquee:hover .marquee-track,
+    .marquee[data-paused] .marquee-track {
+      animation-play-state: paused;
+    }
+  }
+
+  /* Without motion the bar is a still row with each logo once. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      margin-inline: 0;
+      mask-image: none;
+    }
+
+    .marquee-track {
+      --gap: 2.25rem;
+      flex-wrap: wrap;
+      row-gap: 1.5rem;
+      width: auto;
+    }
+
+    .marquee-item[data-clone] {
+      display: none;
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+</style>
+
+<script>
+  // The loop only runs while the bar is on screen.
+  const marquee = document.querySelector<HTMLElement>("[data-marquee]");
+  if (marquee) {
+    new IntersectionObserver(([entry]) => {
+      marquee.toggleAttribute("data-paused", !entry.isIntersecting);
+    }).observe(marquee);
+  }
+</script>
